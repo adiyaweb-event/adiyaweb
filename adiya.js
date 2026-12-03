@@ -748,7 +748,7 @@ function themePalette(hex){
 const THEME_VARS=["--glow","--accent-text","--cta-end","--deep-ink","--side-ink-auto","--accent","--accent-soft","--accent-deep","--accent-ink","--accent2","--bg","--paper","--soft","--tint","--line","--ink","--muted","--side","--side-2","--side-line","--side-ink","--side-dim"];
 function applyTheme(){
   const b=document.body,r=document.documentElement.style;
-  const hex=(window.EVENT_PAGE&&mode==="public"&&cur&&db&&db.event&&db.event.theme)?db.event.theme:"";
+  const hex=(mode==="public"&&cur&&db&&db.event&&db.event.theme)?db.event.theme:"";
   b.classList.add("theme-updating");
   if(!/^#[0-9a-f]{6}$/i.test(hex)){
     b.classList.remove("themed");THEME_VARS.forEach(v=>r.removeProperty(v));
@@ -762,16 +762,21 @@ function applyTheme(){
 const cdReg=[];
 function cdUnits(ms){const s=Math.max(0,Math.floor(ms/1000));return{d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}}
 function cdBig(title,ms,doneText){
-  if(isNaN(ms))return "";
-  const id="cdb"+Math.random().toString(36).slice(2,9);
+  if(!Number.isFinite(ms))return "";
+  const id="cdb"+(cdReg.filter(x=>!x.mini).length+1);
   cdReg.push({id,t:ms,doneText,mini:false});
-  return `<div class="cd-card"><small>${esc(title)}</small><div class="cd-val" id="${id}"><span data-unit="d">0<i>hari</i></span><span data-unit="h">00<i>jam</i></span><span data-unit="m">00<i>menit</i></span><span data-unit="s">00<i>detik</i></span></div></div>`;
+  const diff=ms-Date.now();
+  if(diff<=0)return `<div class="cd-card"><small>${esc(title)}</small><div class="cd-val" id="${id}" data-done="1">${esc(doneText)}</div></div>`;
+  const u=cdUnits(diff);
+  return `<div class="cd-card"><small>${esc(title)}</small><div class="cd-val" id="${id}"><span data-unit="d">${u.d}<i>hari</i></span><span data-unit="h">${String(u.h).padStart(2,"0")}<i>jam</i></span><span data-unit="m">${String(u.m).padStart(2,"0")}<i>menit</i></span><span data-unit="s">${String(u.s).padStart(2,"0")}<i>detik</i></span></div></div>`;
 }
 function cdMini(title,ms,doneText){
-  if(isNaN(ms))return "";
-  const id="cdm"+Math.random().toString(36).slice(2,9);
+  if(!Number.isFinite(ms))return "";
+  const id="cdm"+(cdReg.filter(x=>x.mini).length+1);
   cdReg.push({id,t:ms,doneText,mini:true});
-  return `<div class="cd-mini"><span class="cd-mini-t">${esc(title)}</span><b id="${id}"></b></div>`;
+  const diff=ms-Date.now(),u=cdUnits(diff);
+  const value=diff<=0?doneText:(u.d?u.d+"h ":"")+String(u.h).padStart(2,"0")+":"+String(u.m).padStart(2,"0")+":"+String(u.s).padStart(2,"0");
+  return `<div class="cd-mini"><span class="cd-mini-t">${esc(title)}</span><b id="${id}"${diff<=0?' data-done="1"':""}>${esc(value)}</b></div>`;
 }
 function cdTick(){
   const now=Date.now();
@@ -794,7 +799,6 @@ function countdownsHtml(){
   const big=cdBig("Technical meeting",tm,"Sudah berlangsung")+cdBig("Pelaksanaan event",st,"Sudah dimulai / selesai");
   const lv=db.voting?.levels||{};
   const mini=Object.entries(lv).filter(([k,v])=>v&&v.end).map(([k,v])=>cdMini("Voting "+k,Date.parse(v.end+"+07:00"),"Voting ditutup")).join("");
-  cdTick();
   let html="";
   if(big)html+=`<section class="cd-wrap">${big}</section>`;
   if(mini)html+=`<section class="cd-mini-wrap">${mini}</section>`;
@@ -806,7 +810,7 @@ let render=()=>{
     if(window.EVENT_PAGE&&!cur){location.replace("index.html");return}
     if(!window.EVENT_PAGE&&cur){location.replace("event.html"+keyOf());return}
   }
-  applyUiPrefs();if(IS_ADMIN){if(mode!=="root"&&!(mode==="admin"&&imp))mode="root";if(STAT.includes(page)||page==="history")page="dash";AU.role="admin"}else{if(mode==="root"){mode="public";cur=null;page="home"}if(AU.role==="admin")AU.role="panitia"}if(page==="all"){if(window.EVENT_PAGE){location.href="index.html";return}cur=null;page="home"}ctx();applyTheme();let rk=keyOf()+"|"+(cur||"")+"|"+(me()?.role||""),chg=rk!==window._rk;document.body.classList.remove("noscroll");let oldLogo=document.querySelector(".top-logo");document.getElementById("app").innerHTML=shell();{let nl=document.querySelector(".top-logo");if(oldLogo&&nl)nl.replaceWith(oldLogo)}if(chg){$("#content").classList.add("pg");if(window._rk)scrollTo(0,0);window._rk=rk}pageFn()($("#content"));document.querySelectorAll(".lvc").forEach(e=>{e.scrollLeft=0});if(mode==="public"&&cur&&page==="home"){const h=document.querySelector("#content .hero");if(h)h.insertAdjacentHTML("afterend",countdownsHtml())}sync();afterRender(chg)};
+  applyUiPrefs();if(IS_ADMIN){if(mode!=="root"&&!(mode==="admin"&&imp))mode="root";if(STAT.includes(page)||page==="history")page="dash";AU.role="admin"}else{if(mode==="root"){mode="public";cur=null;page="home"}if(AU.role==="admin")AU.role="panitia"}if(page==="all"){if(window.EVENT_PAGE){location.href="index.html";return}cur=null;page="home"}ctx();applyTheme();let rk=keyOf()+"|"+(cur||"")+"|"+(me()?.role||""),chg=rk!==window._rk;document.body.classList.remove("noscroll");let oldLogo=document.querySelector(".top-logo");document.getElementById("app").innerHTML=shell();{let nl=document.querySelector(".top-logo");if(oldLogo&&nl)nl.replaceWith(oldLogo)}if(chg){$("#content").classList.add("pg");if(window._rk)scrollTo(0,0);window._rk=rk}pageFn()($("#content"));document.querySelectorAll(".lvc").forEach(e=>{e.scrollLeft=0});if(mode==="public"&&cur&&page==="home"){const h=document.querySelector("#content .hero");if(h){h.insertAdjacentHTML("afterend",countdownsHtml());cdTick()}}sync();afterRender(chg)};
 let participantLogout=logout;
 const showCode=(t,code)=>{modal(`<button class="x">${ic("close")}</button><h2 class="mh">${t}</h2><p class="ms">Simpan atau bagikan kode ini sekarang. Kode hanya ditampilkan sekali; jika hilang, buat ulang kodenya.</p><div class="code-box">${code}</div><button class="btn pay" id="cc">${ic("copy")} Salin kode</button>`);$("#cc").onclick=()=>navigator.clipboard?.writeText(code).then(()=>toast("Kode disalin")).catch(()=>toast(code))};
 const fld=(id,l,t="text")=>`<div class="field" style="margin-top:12px"><label>${l}</label><input id="${id}" type="${t}" autocomplete="off"></div>`;
