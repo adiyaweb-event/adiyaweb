@@ -190,7 +190,7 @@ const UI_WORDS={id:{settings:"Pengaturan",performance:"Performa perangkat",lite:
 const uiT=k=>(UI_WORDS[uiPrefs.lang]||UI_WORDS.id)[k]||k;
 function applyUiPrefs(){document.body.classList.remove("ui-dark");document.body.classList.toggle("ui-lite",!!uiPrefs.lite);document.documentElement.lang=uiPrefs.lang==="en"?"en":"id";document.title=uiPrefs.lang==="en"?document.title.replace("Adiya Competition System","Adiya Competition System"):document.title;if(uiPrefs.lang==="en")requestAnimationFrame(()=>adiyaTranslateDOM());}
 function saveUiPrefs(){localStorage.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs));applyUiPrefs()}
-function settingsPage(c){c.innerHTML=head(uiT("settings"),uiT("aboutSettings"))+`<div class="card settings-card"><h3 class="section-title">${uiT("performance")}</h3><div class="settings-row"><div><b>${uiT("lite")}</b><small>${uiT("liteDesc")}</small></div><label class="sw"><input type="checkbox" id="liteMode" ${uiPrefs.lite?"checked":""}><i></i></label></div><div class="divider"></div><h3 class="section-title">${uiT("language")}</h3><div class="seg settings-seg"><button class="${uiPrefs.lang==="id"?"on":""}" id="langId">Bahasa Indonesia</button><button class="${uiPrefs.lang==="en"?"on":""}" id="langEn">English (Belum Selesai)</button></div><p class="tiny muted" style="margin:14px 0 0">${uiT("save")}</p></div>`;
+function settingsPage(c){c.innerHTML=head(uiT("settings"),uiT("aboutSettings"))+`<div class="card settings-card"><h3 class="section-title">${uiT("performance")}</h3><div class="settings-row"><div><b>${uiT("lite")}</b><small>${uiT("liteDesc")}</small></div><label class="sw"><input type="checkbox" id="liteMode" ${uiPrefs.lite?"checked":""}><i></i></label></div><div class="divider"></div><h3 class="section-title">${uiT("language")}</h3><div class="seg settings-seg"><button class="${uiPrefs.lang==="id"?"on":""}" id="langId">Bahasa Indonesia</button><button class="${uiPrefs.lang==="en"?"on":""}" id="langEn">English</button></div><p class="tiny muted" style="margin:14px 0 0">${uiT("save")}</p></div>`;
 const set=(k,v)=>{uiPrefs[k]=v;saveUiPrefs();render()};$("#liteMode").onchange=e=>set("lite",e.target.checked);$("#langId").onclick=()=>set("lang","id");$("#langEn").onclick=()=>set("lang","en")}
 let fromPg=null;function go(p){if(window.EVENT_PAGE&&(p==="all"||STAT.includes(p))){location.href="index.html"+(p==="all"?"":"#/"+p);return}fromPg=(mode==="public"&&cur&&page==="tickets"&&p==="history")?"tickets":null;page=p;render()}
 function head(title,desc,button=""){return `<div class="page-head"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}
@@ -749,12 +749,14 @@ const THEME_VARS=["--glow","--accent-text","--cta-end","--deep-ink","--side-ink-
 function applyTheme(){
   const b=document.body,r=document.documentElement.style;
   const hex=(window.EVENT_PAGE&&mode==="public"&&cur&&db&&db.event&&db.event.theme)?db.event.theme:"";
+  b.classList.add("theme-updating");
   if(!/^#[0-9a-f]{6}$/i.test(hex)){
     b.classList.remove("themed");THEME_VARS.forEach(v=>r.removeProperty(v));
-    return;
+  }else{
+    b.classList.add("themed");
+    Object.entries(themePalette(hex)).forEach(([k,v])=>r.setProperty(k,v));
   }
-  b.classList.add("themed");
-  Object.entries(themePalette(hex)).forEach(([k,v])=>r.setProperty(k,v));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.remove("theme-updating")));
 }
 /* ===== Hitung mundur: technical meeting, pelaksanaan, dan voting per jenjang ===== */
 const cdReg=[];
@@ -763,7 +765,7 @@ function cdBig(title,ms,doneText){
   if(isNaN(ms))return "";
   const id="cdb"+Math.random().toString(36).slice(2,9);
   cdReg.push({id,t:ms,doneText,mini:false});
-  return `<div class="cd-card"><small>${esc(title)}</small><div class="cd-val" id="${id}"></div></div>`;
+  return `<div class="cd-card"><small>${esc(title)}</small><div class="cd-val" id="${id}"><span data-unit="d">0<i>hari</i></span><span data-unit="h">00<i>jam</i></span><span data-unit="m">00<i>menit</i></span><span data-unit="s">00<i>detik</i></span></div></div>`;
 }
 function cdMini(title,ms,doneText){
   if(isNaN(ms))return "";
@@ -776,10 +778,11 @@ function cdTick(){
   cdReg.forEach(c=>{
     const el=document.getElementById(c.id);if(!el)return;
     const diff=c.t-now;
-    if(diff<=0){el.textContent=c.doneText;return}
+    if(diff<=0){if(el.dataset.done!=="1"){el.textContent=c.doneText;el.dataset.done="1"}return}
     const u=cdUnits(diff);
-    if(c.mini){el.textContent=(u.d?u.d+"h ":"")+String(u.h).padStart(2,"0")+":"+String(u.m).padStart(2,"0")+":"+String(u.s).padStart(2,"0");return}
-    el.innerHTML=`<span>${u.d}<i>hari</i></span><span>${String(u.h).padStart(2,"0")}<i>jam</i></span><span>${String(u.m).padStart(2,"0")}<i>menit</i></span><span>${String(u.s).padStart(2,"0")}<i>detik</i></span>`;
+    if(c.mini){const value=(u.d?u.d+"h ":"")+String(u.h).padStart(2,"0")+":"+String(u.m).padStart(2,"0")+":"+String(u.s).padStart(2,"0");if(el.textContent!==value)el.textContent=value;return}
+    const values={d:String(u.d),h:String(u.h).padStart(2,"0"),m:String(u.m).padStart(2,"0"),s:String(u.s).padStart(2,"0")};
+    for(const [unit,value] of Object.entries(values)){const part=el.querySelector(`[data-unit="${unit}"]`);if(part&&part.firstChild.nodeValue!==value)part.firstChild.nodeValue=value;}
   });
 }
 setInterval(cdTick,1000);
@@ -803,7 +806,7 @@ let render=()=>{
     if(window.EVENT_PAGE&&!cur){location.replace("index.html");return}
     if(!window.EVENT_PAGE&&cur){location.replace("event.html"+keyOf());return}
   }
-  applyUiPrefs();applyTheme();if(IS_ADMIN){if(mode!=="root"&&!(mode==="admin"&&imp))mode="root";if(STAT.includes(page)||page==="history")page="dash";AU.role="admin"}else{if(mode==="root"){mode="public";cur=null;page="home"}if(AU.role==="admin")AU.role="panitia"}if(page==="all"){if(window.EVENT_PAGE){location.href="index.html";return}cur=null;page="home"}ctx();let rk=keyOf()+"|"+(cur||"")+"|"+(me()?.role||""),chg=rk!==window._rk;document.body.classList.remove("noscroll");let oldLogo=document.querySelector(".top-logo");document.getElementById("app").innerHTML=shell();{let nl=document.querySelector(".top-logo");if(oldLogo&&nl)nl.replaceWith(oldLogo)}if(chg){$("#content").classList.add("pg");if(window._rk)scrollTo(0,0);window._rk=rk}pageFn()($("#content"));document.querySelectorAll(".lvc").forEach(e=>{e.scrollLeft=0});if(mode==="public"&&cur&&page==="home"){const h=document.querySelector("#content .hero");if(h)h.insertAdjacentHTML("afterend",countdownsHtml())}sync();afterRender(chg)};
+  applyUiPrefs();if(IS_ADMIN){if(mode!=="root"&&!(mode==="admin"&&imp))mode="root";if(STAT.includes(page)||page==="history")page="dash";AU.role="admin"}else{if(mode==="root"){mode="public";cur=null;page="home"}if(AU.role==="admin")AU.role="panitia"}if(page==="all"){if(window.EVENT_PAGE){location.href="index.html";return}cur=null;page="home"}ctx();applyTheme();let rk=keyOf()+"|"+(cur||"")+"|"+(me()?.role||""),chg=rk!==window._rk;document.body.classList.remove("noscroll");let oldLogo=document.querySelector(".top-logo");document.getElementById("app").innerHTML=shell();{let nl=document.querySelector(".top-logo");if(oldLogo&&nl)nl.replaceWith(oldLogo)}if(chg){$("#content").classList.add("pg");if(window._rk)scrollTo(0,0);window._rk=rk}pageFn()($("#content"));document.querySelectorAll(".lvc").forEach(e=>{e.scrollLeft=0});if(mode==="public"&&cur&&page==="home"){const h=document.querySelector("#content .hero");if(h)h.insertAdjacentHTML("afterend",countdownsHtml())}sync();afterRender(chg)};
 let participantLogout=logout;
 const showCode=(t,code)=>{modal(`<button class="x">${ic("close")}</button><h2 class="mh">${t}</h2><p class="ms">Simpan atau bagikan kode ini sekarang. Kode hanya ditampilkan sekali; jika hilang, buat ulang kodenya.</p><div class="code-box">${code}</div><button class="btn pay" id="cc">${ic("copy")} Salin kode</button>`);$("#cc").onclick=()=>navigator.clipboard?.writeText(code).then(()=>toast("Kode disalin")).catch(()=>toast(code))};
 const fld=(id,l,t="text")=>`<div class="field" style="margin-top:12px"><label>${l}</label><input id="${id}" type="${t}" autocomplete="off"></div>`;

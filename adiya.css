@@ -1754,3 +1754,8 @@ body.ui-lite *,body.ui-lite *::before,body.ui-lite *::after{animation-duration:.
 body.ui-lite .card,body.ui-lite .sheet,body.ui-lite .list-item,body.ui-lite .tabbar,body.ui-lite .notice,body.ui-lite .pill,body.ui-lite .cd-card,body.ui-lite .vboard,body.ui-lite header,body.ui-lite .top,body.ui-lite .footer,body.ui-lite input,body.ui-lite select,body.ui-lite textarea{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 body.ui-lite .rv{opacity:1!important;transform:none!important}
 @media(max-width:600px){.settings-row{align-items:flex-start;flex-direction:column}.settings-seg{width:100%;max-width:none;min-width:0}}
+
+/* Tema event: terapkan warna langsung tanpa animasi lambat saat pergantian palet */
+body.theme-updating,body.theme-updating *,body.theme-updating *::before,body.theme-updating *::after{transition:none!important;animation:none!important}
+/* Hitung mundur: pertahankan struktur angka, hanya teks digit yang diperbarui */
+.cd-val span{contain:layout paint}
