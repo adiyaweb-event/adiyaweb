@@ -322,12 +322,11 @@ details p{font-size:13.5px;line-height:1.7;color:#666;margin:9px 0 0}
 .step-i i{width:26px;height:26px;border-radius:50%;background:#111;color:#fff;font-style:normal;font-size:14px;font-weight:800;display:grid;place-items:center;flex:none}
 .step-i b{font-size:14px;display:block}
 .step-i small{font-size:12.5px;color:#888;line-height:1.55;display:block;margin-top:3px}
-.legal{counter-reset:p}
-.legal section{counter-increment:p}
-.legal h3::before{content:"Pasal " counter(p) ". "}
-.legal ol{list-style:none;padding:0;margin:6px 0 0;counter-reset:b}
-.legal li{counter-increment:b;display:flex;gap:10px;margin-bottom:4px}
-.legal li::before{content:counter(p) "." counter(b);font-weight:800;color:#111;flex:none;min-width:32px;font-size:13px;line-height:1.8}
+.legal section{margin-top:18px}
+.legal h3::before{content:none}
+.legal ul{list-style:disc;padding-left:20px;margin:6px 0 0}
+.legal li{display:list-item;margin-bottom:7px;padding-left:2px}
+.legal li::before{content:none}
 
 /* ===== v9: transisi, burger, landing, tombol sidebar ===== */
 .pg>*{animation:rise .55s var(--ease) both}
@@ -1711,3 +1710,47 @@ body.themed .thx-ico{color:var(--accent-ink,#fff) !important}
     -webkit-backdrop-filter:blur(14px) saturate(170%) !important;
   }
 }
+
+/* ===== Pusat bantuan: topik > subtopik > pertanyaan ===== */
+.hc-search{margin:0 0 14px}
+.hc-search input{width:100%;font-size:14px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.hc-list{display:grid;gap:10px}
+.hc-list[hidden],.hc-res[hidden]{display:none}
+details.hc-t{padding:0;margin:0;overflow:hidden}
+.hc-h{padding:14px 15px;gap:12px;justify-content:flex-start}
+.hc-h::after{content:"";width:8px;height:8px;border-right:2px solid #999;border-bottom:2px solid #999;transform:rotate(45deg);margin:0 4px 0 2px;transition:transform .3s var(--ease);flex:none;font-size:0}
+details.hc-t[open]>.hc-h::after{transform:rotate(225deg)}
+.hc-i{width:38px;height:38px;border-radius:12px;background:#f1f1ef;display:grid;place-items:center;flex:none}
+.hc-i svg{width:20px;height:20px}
+.hc-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.hc-tx b{font-size:14.5px;letter-spacing:-.02em}
+.hc-tx small{font-size:12.5px;line-height:1.4;color:#777;font-weight:500}
+.hc-n{font-size:11.5px;font-weight:700;color:#666;background:#f1f1ef;border-radius:99px;padding:3px 9px;flex:none}
+.hc-b{padding:2px 15px 15px;border-top:1px solid var(--line)}
+details.hc-t[open]>.hc-b{animation:rise .3s var(--ease) both}
+.hc-s h5{margin:16px 0 8px;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#888}
+.hc-s details{margin-bottom:8px}
+.hc-b details{background:#fafaf8}
+.hc-r{margin-bottom:4px}
+.hc-r>small{display:block;font-size:11.5px;font-weight:700;color:#888;margin:0 2px 5px}
+.hc-cnt{font-size:12.5px;color:#777;margin:0 2px 10px}
+.about h3{margin-top:22px}
+.about h3:first-child{margin-top:0}
+
+
+/* Preferensi pengguna: tema terang/gelap dan mode ringan */
+html,body,#app,.shell{min-height:100%;min-height:100dvh}
+.shell{align-items:stretch}
+.main{min-height:100vh;min-height:100dvh}
+.content{flex:1 0 auto}
+.footer{margin-top:auto;position:relative;inset:auto;align-self:stretch;clear:both}
+.settings-card{max-width:820px;margin:0 auto}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0}
+.settings-row>div:first-child{min-width:0;display:flex;flex-direction:column;gap:5px}
+.settings-row small{color:var(--muted);font-size:12px;line-height:1.6;font-weight:500}
+.settings-seg{max-width:340px;min-width:230px}
+.settings-seg button{flex:1;white-space:nowrap}
+body.ui-lite *,body.ui-lite *::before,body.ui-lite *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+body.ui-lite .card,body.ui-lite .sheet,body.ui-lite .list-item,body.ui-lite .tabbar,body.ui-lite .notice,body.ui-lite .pill,body.ui-lite .cd-card,body.ui-lite .vboard,body.ui-lite header,body.ui-lite .top,body.ui-lite .footer,body.ui-lite input,body.ui-lite select,body.ui-lite textarea{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+body.ui-lite .rv{opacity:1!important;transform:none!important}
+@media(max-width:600px){.settings-row{align-items:flex-start;flex-direction:column}.settings-seg{width:100%;max-width:none;min-width:0}}
