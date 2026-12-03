@@ -142,7 +142,10 @@ async function sbLoad(){
     }else if(general){
       M={...general,events:[]};
     }else{
-      await sbSave();
+      // Server kosong: server adalah sumber utama, data lokal lama dikosongkan (tidak disimpan ulang)
+      M={events:[],accts:[],users:[],pusers:[],wd:[],hist:[],sess:{},lock:{},root:{},org:null,rootIn:false};
+      localStorage.setItem("adiya_v4",JSON.stringify(M));
+      render();
       return;
     }
     M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});
