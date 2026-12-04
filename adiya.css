@@ -1763,3 +1763,8 @@ body.theme-updating,body.theme-updating *,body.theme-updating *::before,body.the
 /* v21 */
 .banner-prev{aspect-ratio:9/16;max-height:340px;width:auto;max-width:100%;object-fit:cover;display:block;margin:0 auto;border-radius:14px}
 .juknis-card .btn{text-decoration:none}
+
+/* v22: wallpaper 9:16 portrait sebagai latar beranda event */
+#wp-bg{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center top;background-repeat:no-repeat;background-color:#080808;pointer-events:none}
+#wp-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,8,.25),rgba(8,8,8,.55))}
+#app{position:relative;z-index:1}
