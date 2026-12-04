@@ -1759,3 +1759,7 @@ body.ui-lite .rv{opacity:1!important;transform:none!important}
 body.theme-updating,body.theme-updating *,body.theme-updating *::before,body.theme-updating *::after{transition:none!important;animation:none!important}
 /* Hitung mundur: pertahankan struktur angka, hanya teks digit yang diperbarui */
 .cd-val span{contain:layout paint}
+
+/* v21 */
+.banner-prev{aspect-ratio:9/16;max-height:340px;width:auto;max-width:100%;object-fit:cover;display:block;margin:0 auto;border-radius:14px}
+.juknis-card .btn{text-decoration:none}
