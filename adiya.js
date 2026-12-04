@@ -12,6 +12,8 @@ const SB_KEY="sb_publishable_vVnRDLgWYq1X3tdnN8JZlw_hD79r3ky";
 const SB_ROW="adiya_v4";
 let sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}}):null;
 let knownEv=new Set();
+// Admin tidak boleh menyimpan state awal sebelum data server selesai dimuat.
+window.adminDataLoaded=false;
 async function epochOk(){
   if(!sb||window.myEpoch===undefined)return true;
   try{
@@ -68,6 +70,8 @@ async function staffSave(){
 }
 async function sbSave(){
   if(!sb||!M||window.noSave)return;
+  // M masih berisi nilai awal saat halaman baru dibuka; jangan sampai menimpa data Supabase.
+  if(window.ADMIN_PAGE&&!window.adminDataLoaded)return;
   if(window.staffTok&&!window.ADMIN_PAGE){await staffSave();return}
   if(!(await epochOk()))return;
   // Admin: jangan menimpa data yang lebih baru dari perangkat lain
@@ -133,6 +137,8 @@ async function sbLoad(){
     const err=(IS_ADMIN?a.error:null)||b.error;
     if(err){if(!IS_ADMIN){M.events=[];memStore.setItem("adiya_v4",JSON.stringify(M));render();toast("Event belum bisa dimuat. Coba muat ulang.")}else{toast("Gagal baca Supabase: "+err.message)}return}
     const evRows=b.data||[];
+    // Semua query utama berhasil. Mulai sekarang penyimpanan admin boleh dilakukan.
+    if(IS_ADMIN)window.adminDataLoaded=true;
     if(!IS_ADMIN){M.events=evRows.map(r=>r.data);M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});knownEv=new Set();memStore.setItem("adiya_v4",JSON.stringify(M));const first0=!window.bootDone;window.bootDone=true;if(first0)route();document.body.classList.toggle("quiet-render",!first0);render();document.body.classList.remove("quiet-render");return}
     const general=IS_ADMIN?a.data?.data:null;
     window.loadedAt=IS_ADMIN?(a.data?.updated_at||""):undefined;
