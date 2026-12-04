@@ -327,9 +327,11 @@ public:[["home","Beranda event","home"],["tickets","Tiket event","ticket"],["vot
 participant:[["login","Akses peserta","user"],["dashboard","Dashboard saya","home"],["recap","Rekap nilai","score"],["leaderboard","Leaderboard","award"]]};
 const labels={home:"Ringkasan",event:"Data event",teams:"Peserta & kode akses",tm:"Technical meeting",format:"Format penilaian",scoring:"Input nilai",awards:"Kategori juara",results:"Rekap & leaderboard",tickets:"Ticketing",voting:"Voting peserta",validate:"Validasi tiket",login:"Akses peserta",dashboard:"Dashboard peserta",recap:"Rekap nilai",leaderboard:"Leaderboard"};
 const UI_PREF_KEY="adiya_ui_preferences";
-let uiPrefs=(()=>{try{return {lite:false,...JSON.parse(memStore.getItem(UI_PREF_KEY)||"{}")}}catch(e){return {lite:false}}})();
+// Preferensi tampilan perlu bertahan lintas halaman (index.html <-> event.html).
+// Hanya preferensi UI yang disimpan di localStorage; data akun/event tetap memakai alur penyimpanan aplikasi.
+let uiPrefs=(()=>{try{return {lite:false,...JSON.parse(localStorage.getItem(UI_PREF_KEY)||memStore.getItem(UI_PREF_KEY)||"{}")}}catch(e){return {lite:false}}})();
 function applyUiPrefs(){document.body.classList.remove("ui-dark");document.body.classList.toggle("ui-lite",!!uiPrefs.lite)}
-function saveUiPrefs(){memStore.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs));applyUiPrefs()}
+function saveUiPrefs(){try{localStorage.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs))}catch(e){}memStore.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs));applyUiPrefs()}
 function settingsPage(c){c.innerHTML=head("Pengaturan","Atur kenyamanan penggunaan Adiya. Pengaturan ini tidak mengubah data event atau akun.")+`<div class="card settings-card"><h3 class="section-title">Performa perangkat</h3><div class="settings-row"><div><b>Mode ringan</b><small>Kurangi animasi, efek blur, dan bayangan agar website lebih nyaman digunakan pada HP dengan spesifikasi rendah. Animasi geser voting cepat dan sponsor tetap berjalan.</small></div><label class="sw"><input type="checkbox" id="liteMode" ${uiPrefs.lite?"checked":""}><i></i></label></div><p class="tiny muted" style="margin:14px 0 0">Pengaturan tersimpan otomatis di perangkat ini.</p></div>`;$("#liteMode").onchange=e=>{uiPrefs.lite=e.target.checked;saveUiPrefs();render()}}
 let fromPg=null;function go(p){if(window.EVENT_PAGE&&(p==="all"||STAT.includes(p))){location.href="index.html"+(p==="all"?"":"#/"+p);return}fromPg=(mode==="public"&&cur&&page==="tickets"&&p==="history")?"tickets":null;page=p;render()}
 function head(title,desc,button=""){return `<div class="page-head card"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}

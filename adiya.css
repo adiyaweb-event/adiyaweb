@@ -1780,3 +1780,44 @@ body.theme-updating,body.theme-updating *,body.theme-updating *::before,body.the
 .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:15px}
 .page-head h1{margin:0 0 4px}
 .page-head p{margin:0}
+
+
+/* ===== Mode performa & liquid glass konsisten di semua halaman ===== */
+/* Mode biasa: kartu, panel, dan header memakai kaca blur seperti header utama. */
+body:not(.ui-lite) .card,
+body:not(.ui-lite) .sheet,
+body:not(.ui-lite) .list-item,
+body:not(.ui-lite) .tabbar,
+body:not(.ui-lite) .notice,
+body:not(.ui-lite) .pill,
+body:not(.ui-lite) .cd-card,
+body:not(.ui-lite) .vboard,
+body:not(.ui-lite) .thx-msg,
+body:not(.ui-lite) .stat,
+body:not(.ui-lite) .tile,
+body:not(.ui-lite) .sec,
+body:not(.ui-lite) .ecard {
+  -webkit-backdrop-filter: blur(16px) saturate(175%) !important;
+  backdrop-filter: blur(16px) saturate(175%) !important;
+}
+/* Mode ringan: tanpa blur dan bayangan pada kartu maupun header, termasuk event.html. */
+body.ui-lite .card,
+body.ui-lite .sheet,
+body.ui-lite .list-item,
+body.ui-lite .tabbar,
+body.ui-lite .notice,
+body.ui-lite .pill,
+body.ui-lite .cd-card,
+body.ui-lite .vboard,
+body.ui-lite .thx-msg,
+body.ui-lite .stat,
+body.ui-lite .tile,
+body.ui-lite .sec,
+body.ui-lite .ecard,
+body.ui-lite header,
+body.ui-lite .top,
+body.ui-lite .footer {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
