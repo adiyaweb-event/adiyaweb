@@ -1,3 +1,5 @@
+/* Tanpa penyimpanan browser: semua data hidup di memori halaman dan disimpan ke Supabase */
+const memStore={d:{},getItem(k){return Object.prototype.hasOwnProperty.call(this.d,k)?this.d[k]:null},setItem(k,v){this.d[k]=String(v)},removeItem(k){delete this.d[k]},clear(){this.d={}}};
 /* Pemberitahuan error di layar (supaya tidak white screen tanpa penjelasan) */
 (function(){
   const show=(msg)=>{const a=document.getElementById("app");if(!a)return;if(a.querySelector(".boot-err"))return;const d=document.createElement("div");d.className="boot-err";d.style.cssText="margin:24px;padding:16px;border:1px solid #f0b4b4;background:#fff5f5;border-radius:14px;color:#7a1d1d;font:14px/1.6 system-ui,Arial;white-space:pre-wrap;word-break:break-word";d.textContent="Ada error di halaman:\n"+msg;a.prepend(d)};
@@ -8,7 +10,7 @@
 const SB_URL="https://xvepkdavgazzywuuplyy.supabase.co";
 const SB_KEY="sb_publishable_vVnRDLgWYq1X3tdnN8JZlw_hD79r3ky";
 const SB_ROW="adiya_v4";
-let sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:!window.ADMIN_PAGE}}):null;
+let sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}}):null;
 let knownEv=new Set();
 async function epochOk(){
   if(!sb||window.myEpoch===undefined)return true;
@@ -20,16 +22,16 @@ async function epochOk(){
   }catch(e){return true}
 }
 /* ===== Panitia & peserta: login dicek di server, simpanan lewat server ===== */
-if(window.ADMIN_PAGE)localStorage.removeItem("adiya_staff");
-window.staffTok=window.ADMIN_PAGE?"":(localStorage.getItem("adiya_staff")||"");
-(()=>{const p=(()=>{try{return JSON.parse(atob(window.staffTok.split(".")[0]))}catch(e){return null}})();if(window.staffTok&&(!p||!p.exp||p.exp<Date.now())){window.staffTok="";localStorage.removeItem("adiya_staff")}})();
+if(window.ADMIN_PAGE)memStore.removeItem("adiya_staff");
+window.staffTok=window.ADMIN_PAGE?"":(memStore.getItem("adiya_staff")||"");
+(()=>{const p=(()=>{try{return JSON.parse(atob(window.staffTok.split(".")[0]))}catch(e){return null}})();if(window.staffTok&&(!p||!p.exp||p.exp<Date.now())){window.staffTok="";memStore.removeItem("adiya_staff")}})();
 const tokPayload=t=>{try{return JSON.parse(atob(t.split(".")[0]))}catch(e){return null}};
 async function staffLogin(role,code,key){
   try{
     const r=await fetch(STAFF_LOGIN_FN,{method:"POST",headers:APIH,body:JSON.stringify({role,code})}).then(x=>x.json());
     if(!r.token){console.error("staff-login",r);toast("Login gagal: "+(r.error||"kode tidak dikenali (server)"));return}
     const p=tokPayload(r.token);
-    window.staffTok=r.token;localStorage.setItem("adiya_staff",r.token);
+    window.staffTok=r.token;memStore.setItem("adiya_staff",r.token);
     if(role==="panitia"){
       const d=await fetch(STAFF_API_FN,{method:"POST",headers:APIH,body:JSON.stringify({action:"read",token:r.token})}).then(x=>x.json());
       if(!d.data){toast("Data event tidak bisa dibuka: "+(d.error||"")); return}
@@ -60,7 +62,7 @@ async function staffSave(){
   }
   try{
     const r=await fetch(STAFF_API_FN,{method:"POST",headers:APIH,body:JSON.stringify(body)}).then(x=>x.json());
-    if(r.error&&/sesi/i.test(r.error)){window.staffTok="";localStorage.removeItem("adiya_staff");return}
+    if(r.error&&/sesi/i.test(r.error)){window.staffTok="";memStore.removeItem("adiya_staff");return}
     if(r.error)toast("Gagal simpan: "+r.error);
   }catch(err){toast("Gagal menghubungi server")}
 }
@@ -118,7 +120,7 @@ async function sbLoad(){
     if(sp&&sp.role==="panitia"){
       try{
         const d=await fetch(STAFF_API_FN,{method:"POST",headers:APIH,body:JSON.stringify({action:"read",token:window.staffTok})}).then(x=>x.json());
-        if(d.data){M.events=[d.data];ensure(d.data.db);localStorage.setItem("adiya_v4",JSON.stringify(M));render();return}
+        if(d.data){M.events=[d.data];ensure(d.data.db);memStore.setItem("adiya_v4",JSON.stringify(M));render();return}
       }catch(e){}
     }
   }
@@ -129,9 +131,9 @@ async function sbLoad(){
       sb.from("app_state").select("data").eq("id","reset").maybeSingle()
     ]);
     const err=(IS_ADMIN?a.error:null)||b.error;
-    if(err){if(!IS_ADMIN){M.events=[];localStorage.setItem("adiya_v4",JSON.stringify(M));render();toast("Event belum bisa dimuat. Coba muat ulang.")}else{toast("Gagal baca Supabase: "+err.message)}return}
+    if(err){if(!IS_ADMIN){M.events=[];memStore.setItem("adiya_v4",JSON.stringify(M));render();toast("Event belum bisa dimuat. Coba muat ulang.")}else{toast("Gagal baca Supabase: "+err.message)}return}
     const evRows=b.data||[];
-    if(!IS_ADMIN){M.events=evRows.map(r=>r.data);M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});knownEv=new Set();localStorage.setItem("adiya_v4",JSON.stringify(M));const first0=!window.bootDone;window.bootDone=true;if(first0)route();document.body.classList.toggle("quiet-render",!first0);render();document.body.classList.remove("quiet-render");return}
+    if(!IS_ADMIN){M.events=evRows.map(r=>r.data);M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});knownEv=new Set();memStore.setItem("adiya_v4",JSON.stringify(M));const first0=!window.bootDone;window.bootDone=true;if(first0)route();document.body.classList.toggle("quiet-render",!first0);render();document.body.classList.remove("quiet-render");return}
     const general=IS_ADMIN?a.data?.data:null;
     window.loadedAt=IS_ADMIN?(a.data?.updated_at||""):undefined;
     if(IS_ADMIN){window.myEpoch=rr.data?.data?.at||""}
@@ -144,13 +146,13 @@ async function sbLoad(){
     }else{
       // Server kosong: server adalah sumber utama, data lokal lama dikosongkan (tidak disimpan ulang)
       M={events:[],accts:[],users:[],pusers:[],wd:[],hist:[],sess:{},lock:{},root:{},org:null,rootIn:false};
-      localStorage.setItem("adiya_v4",JSON.stringify(M));
+      memStore.setItem("adiya_v4",JSON.stringify(M));
       render();
       return;
     }
     M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});
     knownEv=new Set(M.events.map(ev=>ev.id));
-    localStorage.setItem("adiya_v4",JSON.stringify(M));
+    memStore.setItem("adiya_v4",JSON.stringify(M));
     const first=!window.bootDone;window.bootDone=true;
     if(IS_ADMIN&&first){
       const tk="adm_"+uid(12);
@@ -158,7 +160,7 @@ async function sbLoad(){
       // Bersihkan sesi admin lama (yang sudah habis atau dari login sebelumnya)
       for(const k of Object.keys(M.sess)){if(M.sess[k]?.role==="root"||(M.sess[k]?.exp||0)<Date.now())delete M.sess[k]}
       M.sess[tk]={id:"root",role:"root",exp:Date.now()+43200000};
-      localStorage.setItem(SK,tk);
+      memStore.setItem(SK,tk);
     }
     if(IS_ADMIN){window.adminOk=true;mode="root";if(first)page="events";}
     const quiet=!first;
@@ -185,12 +187,12 @@ public:[["home","Beranda event","home"],["tickets","Tiket event","ticket"],["vot
 participant:[["login","Akses peserta","user"],["dashboard","Dashboard saya","home"],["recap","Rekap nilai","score"],["leaderboard","Leaderboard","award"]]};
 const labels={home:"Ringkasan",event:"Data event",teams:"Peserta & kode akses",tm:"Technical meeting",format:"Format penilaian",scoring:"Input nilai",awards:"Kategori juara",results:"Rekap & leaderboard",tickets:"Ticketing",voting:"Voting peserta",validate:"Validasi tiket",login:"Akses peserta",dashboard:"Dashboard peserta",recap:"Rekap nilai",leaderboard:"Leaderboard"};
 const UI_PREF_KEY="adiya_ui_preferences";
-let uiPrefs=(()=>{try{return {lite:false,...JSON.parse(localStorage.getItem(UI_PREF_KEY)||"{}")}}catch(e){return {lite:false}}})();
+let uiPrefs=(()=>{try{return {lite:false,...JSON.parse(memStore.getItem(UI_PREF_KEY)||"{}")}}catch(e){return {lite:false}}})();
 function applyUiPrefs(){document.body.classList.remove("ui-dark");document.body.classList.toggle("ui-lite",!!uiPrefs.lite)}
-function saveUiPrefs(){localStorage.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs));applyUiPrefs()}
+function saveUiPrefs(){memStore.setItem(UI_PREF_KEY,JSON.stringify(uiPrefs));applyUiPrefs()}
 function settingsPage(c){c.innerHTML=head("Pengaturan","Atur kenyamanan penggunaan Adiya. Pengaturan ini tidak mengubah data event atau akun.")+`<div class="card settings-card"><h3 class="section-title">Performa perangkat</h3><div class="settings-row"><div><b>Mode ringan</b><small>Kurangi animasi, efek blur, dan bayangan agar website lebih nyaman digunakan pada HP dengan spesifikasi rendah. Animasi geser voting cepat dan sponsor tetap berjalan.</small></div><label class="sw"><input type="checkbox" id="liteMode" ${uiPrefs.lite?"checked":""}><i></i></label></div><p class="tiny muted" style="margin:14px 0 0">Pengaturan tersimpan otomatis di perangkat ini.</p></div>`;$("#liteMode").onchange=e=>{uiPrefs.lite=e.target.checked;saveUiPrefs();render()}}
 let fromPg=null;function go(p){if(window.EVENT_PAGE&&(p==="all"||STAT.includes(p))){location.href="index.html"+(p==="all"?"":"#/"+p);return}fromPg=(mode==="public"&&cur&&page==="tickets"&&p==="history")?"tickets":null;page=p;render()}
-function head(title,desc,button=""){return `<div class="page-head"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}
+function head(title,desc,button=""){return `<div class="page-head card"><div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`}
 function stat(label,val,sub){return `<div class="card stat"><label>${label}</label><strong>${val}</strong><small>${sub||""}</small></div>`}
 function empty(msg){return `<div class="empty">${msg}</div>`}
 function savedPanel(title,desc,edit){return `<div class="saved-panel"><div><b>${ic("check")}${title}</b><small>${desc}</small></div><button class="btn light" onclick="${edit}">${ic("edit")} Ubah</button></div>`}
@@ -245,7 +247,7 @@ function participantLeaderboard(c){if(!participantGuard(c))return;vLv=db.teams[p
 const uid=(n=6)=>Math.random().toString(36).slice(2,2+n).toUpperCase().padEnd(n,"X");
 const PM=["QRIS"],FEE_RATE=.1,MIN_WD=50000,feeOf=a=>Math.round(a*FEE_RATE);
 let M;
-try{M=JSON.parse(localStorage.adiya_v4)}catch(e){}
+try{M=JSON.parse(memStore.adiya_v4)}catch(e){}
 if(!M||typeof M!=="object"){M={events:[],accts:[],root:{},wd:[],hist:[],org:null,rootIn:false}}
 const ensure=d=>{d.poster??="";d.logo??="";d.sponsors??=[];d.wallet??=0;d.tx??=[];if(!d.rev){d.rev={ticket:0,vote:0};d.tx.forEach(x=>{if(x.amt>0)d.rev[/^Voting/.test(x.desc)?"vote":"ticket"]+=x.amt})}d.voteLog??=[];d.event.levels??=[];d.ticket.types.forEach(t=>t.codes??=[]);{let mp=l=>LMAP[l]||l;d.event.levels=[...new Set(d.event.levels.map(mp))];d.teams.forEach(t=>t.level=mp(t.level));if(d.voting.levels&&Object.keys(d.voting.levels).some(k=>LMAP[k])){let o={};Object.entries(d.voting.levels).forEach(([k,v])=>{if(!o[mp(k)]||k!=="Perguruan Tinggi")o[mp(k)]=v});d.voting.levels=o}}if(!d.voting.levels){let o={},v=d.voting;[...new Set([...d.event.levels,...d.teams.map(t=>t.level)])].filter(Boolean).forEach(l=>o[l]={on:!!v.on,price:+v.price||0,end:v.end||""});d.voting.levels=o}d.categories.forEach(c=>{c.materials.forEach((m,j)=>{if(!m.mode)m.mode=c.mode==="patokan"&&c.base!==j?"patokan":"manual"});delete c.mode});return d};
 const LVS=()=>[...new Set([...(db.event.levels||[]),...db.teams.map(t=>t.level)])].filter(Boolean),VC=l=>db.voting.levels[l]??={on:false,price:0,end:""};
@@ -253,7 +255,7 @@ let vLv=null;const curLv=()=>{let a=LVS();if(!a.includes(vLv))vLv=a[0]||null;ret
 const lvChips=()=>{let a=LVS();return a.length>1?`<div class="chips lvc">${a.map(l=>`<button class="chip ${l===curLv()?"on":""}" data-l="${esc(l)}" onclick="setVLv(this.dataset.l,this)">${esc(l)}</button>`).join("")}</div>`:""};
 window.setVLv=(l,el)=>{vLv=l;let b=el.closest(".vboard");if(b)b.innerHTML=b.dataset.k==="s"?scoreInner():b.dataset.k==="d"?detailInner():voteInner();else render()};
 M.events.forEach(e=>ensure(e.db));
-let save=()=>{if(window.noSave)return true;try{localStorage.setItem("adiya_v4",JSON.stringify(M));sbSave();return true}catch(e){toast("Penyimpanan penuh atau diblokir. Hapus foto/poster yang tidak perlu.");return false}};
+let save=()=>{if(window.noSave)return true;try{memStore.setItem("adiya_v4",JSON.stringify(M));sbSave();return true}catch(e){toast("Penyimpanan penuh atau diblokir. Hapus foto/poster yang tidak perlu.");return false}};
 const evOf=id=>M.events.find(e=>e.id===id);
 const slugify=s=>(s||"event").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"event";
 const slugOf=e=>{const base=slugify(e.db?.event?.name);const same=M.events.filter(x=>slugify(x.db?.event?.name)===base);return same.length>1?base+"-"+e.id.toLowerCase():base};
@@ -269,7 +271,7 @@ const fdt=t=>new Date(t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"s
 const credit=(amt,desc,k)=>{db.wallet+=amt;if(k)db.rev[k]+=amt;db.tx.unshift({ts:Date.now(),amt,desc})};
 const newEvent=(name,owner)=>{let d=ensure(structuredClone(defaults));d.event.name=name;d.event.owner=owner||"";let e={id:"E"+uid(5),db:d};M.events.push(e);return e};
 // V18: semua gambar unggahan (poster, foto peserta, logo sponsor) dikompres otomatis
-// ke maks. ±200 KB pada dataURL yang disimpan di localStorage. Kualitas diturunkan
+// ke maks. ±200 KB pada dataURL yang disimpan di memStore. Kualitas diturunkan
 // bertahap; bila masih lebih besar, ukuran gambar diperkecil. Gambar kecil tetap dipertahankan kualitasnya.
 const IMG_MAX=200*1024;
 let toData=file=>new Promise((resolve,reject)=>{let r=new FileReader();r.onerror=()=>reject(r.error);r.onload=()=>{let im=new Image();im.onerror=()=>resolve(r.result);im.onload=()=>{let s=Math.min(1,1600/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s));let draw=q=>new Promise(res=>{let cv=document.createElement("canvas");cv.width=w;cv.height=h;let ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);if(typeof cv.toBlob!=="function")return res({url:cv.toDataURL("image/jpeg",q)});cv.toBlob(b=>{if(!b)return res(null);let rd=new FileReader();rd.onload=()=>res({url:rd.result});rd.readAsDataURL(b)},"image/jpeg",q)});(async()=>{let best=null;for(const q of [.85,.72,.6,.5,.4,.3,.22,.15]){let d=await draw(q);if(!d)continue;if(!best||d.url.length<best.url.length)best=d;if(d.url.length<=IMG_MAX)break}let guard=0;while(best&&best.url.length>IMG_MAX&&guard<6){guard++;w=Math.max(320,Math.round(w*.8));h=Math.max(240,Math.round(h*.8));let d=await draw(.55);if(d&&(!best||d.url.length<best.url.length))best=d;if(d&&d.url.length<=IMG_MAX)break}resolve(best?best.url:r.result)})()};im.src=r.result};r.readAsDataURL(file)});
@@ -323,12 +325,12 @@ function doPayOnline(i,q,m,nm){
       closeModal();setTimeout(()=>showPayWait(r,i,q,m,nm,H),80);
     }).catch(()=>toast("Gagal menghubungi server pembayaran"));
 }
-const pendingGet=()=>{try{return JSON.parse(localStorage.getItem("adiya_pending")||"[]")}catch(e){return[]}};
-const pendingSet=a=>localStorage.setItem("adiya_pending",JSON.stringify(a));
+const pendingGet=()=>{try{return JSON.parse(memStore.getItem("adiya_pending")||"[]")}catch(e){return[]}};
+const pendingSet=a=>memStore.setItem("adiya_pending",JSON.stringify(a));
 function openPayModal(h){window.noPush=true;try{modal(h,"pw-sheet",true)}finally{window.noPush=false}}
 function payWaitHtml(total,uc,url,qr){
   const qrBlock=qr?`<div class="pw-qrbox"><img class="pw-qr" src="${esc(qr)}" alt="QR pembayaran"></div>`:"";
-  return `<button class="x">${ic("close")}</button><div class="pw"><div class="pw-ring" id="pwRing"><span class="tick">✓</span></div><h2 class="pw-title">Selesaikan pembayaran</h2><div class="pw-amount"><small>Total yang harus dibayar</small><b>${money(total)}</b><small>Sudah termasuk kode unik ${uc}</small></div>${qrBlock}<div class="pw-bar"></div><p class="pw-status" id="pst"><span class="pw-dot"></span>Menunggu pembayaran…</p><ol class="pw-steps"><li><span>1</span>Scan QR di atas dengan aplikasi bank atau e-wallet</li><li><span>2</span>Bayar sesuai total</li><li><span>3</span>Tunggu konfirmasi pembayaran</li></ol><a class="pw-link" href="${esc(url)}" target="_blank" rel="noopener" onclick="localStorage.setItem('adiya_return','1')">Atau buka halaman pembayaran</a></div>`;
+  return `<button class="x">${ic("close")}</button><div class="pw"><div class="pw-ring" id="pwRing"><span class="tick">✓</span></div><h2 class="pw-title">Selesaikan pembayaran</h2><div class="pw-amount"><small>Total yang harus dibayar</small><b>${money(total)}</b><small>Sudah termasuk kode unik ${uc}</small></div>${qrBlock}<div class="pw-bar"></div><p class="pw-status" id="pst"><span class="pw-dot"></span>Menunggu pembayaran…</p><ol class="pw-steps"><li><span>1</span>Scan QR di atas dengan aplikasi bank atau e-wallet</li><li><span>2</span>Bayar sesuai total</li><li><span>3</span>Tunggu konfirmasi pembayaran</li></ol><a class="pw-link" href="${esc(url)}" target="_blank" rel="noopener" onclick="memStore.setItem('adiya_return','1')">Atau buka halaman pembayaran</a></div>`;
 }
 function showPayWait(r,i,q,m,nm,H){
   const t=db.ticket.types[i];
@@ -444,7 +446,7 @@ async function applyPaidTicket(p){
   const ev=evOf(p.eid);
   const o={id:r.order_id,eid:p.eid,ev:ev?.db?.event?.name||"",type:r.type,price:r.price,buyer:p.nm,method:p.m,ts:Date.now(),codes:r.codes};
   M.hist=M.hist||[];M.hist.unshift(o);
-  localStorage.setItem("adiya_v4",JSON.stringify(M));
+  memStore.setItem("adiya_v4",JSON.stringify(M));
   await sbLoad();
   return o;
 }
@@ -483,8 +485,8 @@ function showThanks(p,o){
 }
 async function checkPending(reopen=false){
   const all=pendingGet();
-  if(reopen&&localStorage.getItem("adiya_return")==="1"&&all.length&&!$("#pst")){
-    localStorage.removeItem("adiya_return");
+  if(reopen&&memStore.getItem("adiya_return")==="1"&&all.length&&!$("#pst")){
+    memStore.removeItem("adiya_return");
     const p=all[all.length-1];
     if(p.url&&db&&evOf(p.eid)){
       mode="public";cur=p.eid;page=p.kind==="vote"?"voting":p.kind==="unlock"?"rekap":"tickets";render();
@@ -531,9 +533,9 @@ window.openHist=i=>showTickets(M.hist[i],0);
 let publicTickets=c=>{c.innerHTML=head("Tiket event","Pilih kategori, jumlah, dan metode pembayaran.",`<button class="btn light" onclick="go('history')">${ic("clock")} Riwayat tiket</button>`)+(!db.ticket.on||!db.ticket.types.length?offlineCard():`<div class="list">${db.ticket.types.map((t,i)=>{let left=t.quota?t.quota-t.sold:null;return `<div class="list-item"><div class="avatar-placeholder">${ic("ticket")}</div><div class="grow"><b>${esc(t.name)}</b><small>${left===null?"Kuota tersedia":"Sisa kuota "+left}</small><b style="margin-top:6px">${money(t.price)}</b></div><button class="btn sm" onclick="buy(${i})" ${left!==null&&left<=0?"disabled":""}>Beli</button></div>`}).join("")}</div>`)};
 function publicHistory(c){c.innerHTML=head("Riwayat tiket","Tiket yang dibeli di perangkat ini. Ketuk untuk menampilkan tiket dan kode QR.",cur?`<button class="btn light" onclick="go('tickets')">${ic("back")} Beli tiket</button>`:"")+`<div class="list">${M.hist.map((h,i)=>`<div class="list-item tap" onclick="openHist(${i})"><div class="avatar-placeholder">${ic("qr")}</div><div class="grow"><b>${esc(h.ev)}</b><small>${esc(h.type)} · ${h.codes.length} tiket · ${esc(h.method)}<br>${fdt(h.ts)}</small></div><b>${money(h.price*h.codes.length)}</b></div>`).join("")||`<div class="card">${empty("Belum ada pembelian tiket.")}</div>`}</div>`}
 const rankKey=lv=>"adiya_prev_"+cur+"_"+lv;
-function saveRankSnapshot(lv){try{localStorage.setItem(rankKey(lv),JSON.stringify(voteRank(lv).map(x=>x.t.code)))}catch(e){}}
+function saveRankSnapshot(lv){try{memStore.setItem(rankKey(lv),JSON.stringify(voteRank(lv).map(x=>x.t.code)))}catch(e){}}
 function moveOf(lv,code,idx){
-  let prev=null;try{prev=JSON.parse(localStorage.getItem(rankKey(lv))||"null")}catch(e){}
+  let prev=null;try{prev=JSON.parse(memStore.getItem(rankKey(lv))||"null")}catch(e){}
   if(!prev||!code)return "";
   const p=prev.indexOf(code);if(p<0)return "";
   const d=p-idx;
@@ -636,7 +638,7 @@ $("#pAll").onclick=async()=>{
     const r=await fetch(RESET_FN,{method:"POST",headers:APIH,body:JSON.stringify({key})}).then(x=>x.json());
     if(!r.ok){toast("Gagal: "+(r.error||"tidak diketahui"));return}
     window.noSave=true;
-    localStorage.clear();
+    memStore.clear();
     sb?.auth.signOut();window.logout();
   }catch(err){toast("Gagal menghubungi server")}
 }};
@@ -656,16 +658,16 @@ delete M.root.bal;delete M.root.wl;M.wd??=[];M.wd.forEach(w=>{w.status??="berhas
 M.accts.forEach(a=>{if(a.p){a.s=uid(10);a.h=pwh(a.p,a.s);delete a.p}});
 Object.keys(M.sess).forEach(k=>{if(M.sess[k].exp<Date.now())delete M.sess[k]});
 save();
-function me(){let t=localStorage.getItem(SK),s=t&&M.sess[t];if(!s)return null;if(s.exp<Date.now()){delete M.sess[t];return null}return s}
-function signIn(role,id,x={}){let t=rnd(16);M.sess[t]={role,id,exp:Date.now()+SESS_MS,...x};localStorage.setItem(SK,t);save()}
+function me(){let t=memStore.getItem(SK),s=t&&M.sess[t];if(!s)return null;if(s.exp<Date.now()){delete M.sess[t];return null}return s}
+function signIn(role,id,x={}){let t=rnd(16);M.sess[t]={role,id,exp:Date.now()+SESS_MS,...x};memStore.setItem(SK,t);save()}
 window.logout=()=>{if(window.ADMIN_PAGE){
-  localStorage.removeItem(SK);
+  memStore.removeItem(SK);
   window.adminOk=false;window.bootDone=false;
   sb?.auth.signOut();
   $("#app").innerHTML="";
   document.getElementById("adminLogin")?.remove();
   showAdminLogin();
-  return}let t=localStorage.getItem(SK);if(t)delete M.sess[t];localStorage.removeItem(SK);imp=null;save();mode=IS_ADMIN?"root":"public";cur=null;page=IS_ADMIN?"dash":"home";render()};
+  return}let t=memStore.getItem(SK);if(t)delete M.sess[t];memStore.removeItem(SK);imp=null;save();mode=IS_ADMIN?"root":"public";cur=null;page=IS_ADMIN?"dash":"home";render()};
 let AU={role:"panitia",method:"email",tab:"masuk"};
 const gate=k=>{let l=M.lock[k];if(l&&l.until>Date.now()){toast(`Terlalu banyak percobaan. Coba lagi ${Math.ceil((l.until-Date.now())/1000)} detik`);return false}return true};
 const fail=k=>{let l=M.lock[k]??={n:0,until:0};if(++l.n>=5){l.until=Date.now()+6e4;l.n=0}save();toast("Data masuk tidak cocok")};
@@ -745,7 +747,7 @@ function themePalette(hex){
 const THEME_VARS=["--glow","--accent-text","--cta-end","--deep-ink","--side-ink-auto","--accent","--accent-soft","--accent-deep","--accent-ink","--accent2","--bg","--paper","--soft","--tint","--line","--ink","--muted","--side","--side-2","--side-line","--side-ink","--side-dim"];
 function applyTheme(){
   const b=document.body,r=document.documentElement.style;
-  const hex=(mode==="public"&&cur&&db&&db.event&&db.event.theme)?db.event.theme:"";
+  const hex=(mode==="public"&&cur&&db&&db.event&&db.event.theme&&(IS_ADMIN||window.bootDone))?db.event.theme:"";
   b.classList.add("theme-updating");
   if(!/^#[0-9a-f]{6}$/i.test(hex)){
     b.classList.remove("themed");THEME_VARS.forEach(v=>r.removeProperty(v));
@@ -1117,7 +1119,7 @@ if(IS_ADMIN&&sb){
 }else{
   let tries=0;
   const boot=async()=>{
-    if(!sb&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:!window.ADMIN_PAGE}});
+    if(!sb&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
     if(sb){await sbLoad();if(window.bootDone)return}
     if(++tries<10)setTimeout(boot,Math.min(4000,tries*600));
   };
