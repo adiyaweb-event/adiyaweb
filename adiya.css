@@ -2,7 +2,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 :root{--ink:#090909;--paper:#fff;--bg:#f4f4f2;--muted:#858585;--line:#e8e8e6;--soft:#f7f7f6;--radius:17px;--ease:cubic-bezier(.22,.8,.24,1)}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;width:100%;font-family:'DM Sans',Arial,sans-serif;color:var(--ink);background:var(--bg)}
+html,body{margin:0;min-height:100%;width:100%;font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 #app{min-height:100vh}
@@ -85,8 +85,10 @@ tr:last-child td{border:0}
 .candidate .price{font-size:13px;font-weight:800}
 .candidate button{width:100%}
 .vote-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.hero{background:#080808;color:#fff;border-radius:18px;padding:clamp(22px,3vw,36px);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #333;border-radius:50%;right:-90px;top:-130px;box-shadow:0 0 0 25px #ffffff05,0 0 0 55px #ffffff04}
+.hero{background:#080808;color:#fff;border-radius:18px;padding:clamp(22px,3vw,36px);position:relative;overflow:hidden;isolation:isolate}
+/* Ornamen lingkaran dekoratif selalu berada di belakang teks dan komponen hero. */
+.hero:after{content:"";position:absolute;width:280px;height:280px;border:1px solid #333;border-radius:50%;right:-90px;top:-130px;box-shadow:0 0 0 25px #ffffff05,0 0 0 55px #ffffff04;z-index:0;pointer-events:none}
+.hero>*{position:relative;z-index:1}
 .hero h2{font-size:clamp(23px,3vw,34px);letter-spacing:-1.3px;margin:14px 0 8px;max-width:620px}
 .hero p{color:#aaa;font-size:13px;line-height:1.7;max-width:550px}
 .hero .logo-hero{width:150px;height:65px;object-fit:contain;object-position:left}
@@ -1820,4 +1822,225 @@ body.ui-lite .footer {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   box-shadow: none !important;
+}
+
+
+/* ================================================================
+   ADIYA UI/UX REFINEMENT — visual consistency, accessibility, polish
+   Kept as a final layer to avoid disturbing existing feature layouts.
+   ================================================================ */
+:root{
+  --ui-radius-lg:24px;
+  --ui-radius-md:18px;
+  --ui-radius-sm:13px;
+  --ui-border:color-mix(in srgb,var(--paper,#fff) 76%,var(--line,#e8e8e6) 24%);
+  --ui-shadow:0 14px 38px rgba(22,28,45,.085),inset 0 1px 0 rgba(255,255,255,.82);
+  --ui-shadow-hover:0 18px 44px rgba(22,28,45,.13),inset 0 1px 0 rgba(255,255,255,.9);
+  --ui-focus:color-mix(in srgb,var(--accent,#536dfe) 55%,#fff);
+}
+html{scroll-padding-top:92px}
+body{
+  font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif!important;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+}
+button,input,select,textarea{font-family:inherit}
+button{ -webkit-tap-highlight-color:transparent }
+
+/* One consistent glass language in regular mode. */
+body:not(.ui-lite) .card,
+body:not(.ui-lite) .stat,
+body:not(.ui-lite) .list-item,
+body:not(.ui-lite) .tabbar,
+body:not(.ui-lite) .notice,
+body:not(.ui-lite) .cd-card,
+body:not(.ui-lite) .vboard,
+body:not(.ui-lite) .thx-msg,
+body:not(.ui-lite) .tile,
+body:not(.ui-lite) .sec,
+body:not(.ui-lite) .ecard,
+body:not(.ui-lite) .candidate,
+body:not(.ui-lite) .ben,
+body:not(.ui-lite) .step-i,
+body:not(.ui-lite) .saved-panel,
+body:not(.ui-lite) .settings-card{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--paper,#fff) 94%,#fff 6%),color-mix(in srgb,var(--paper,#fff) 76%,transparent))!important;
+  border:1px solid var(--ui-border)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(165%);
+  backdrop-filter:blur(18px) saturate(165%);
+  box-shadow:var(--ui-shadow)!important;
+}
+body:not(.ui-lite) .card{border-radius:var(--ui-radius-lg)}
+body:not(.ui-lite) .list-item,
+body:not(.ui-lite) .candidate,
+body:not(.ui-lite) .ben,
+body:not(.ui-lite) .notice{border-radius:var(--ui-radius-md)}
+body:not(.ui-lite) .card .card{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--paper,#fff) 88%,#fff 12%),color-mix(in srgb,var(--paper,#fff) 70%,transparent))!important;
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  backdrop-filter:blur(12px) saturate(150%);
+}
+body:not(.ui-lite) .top{
+  background:color-mix(in srgb,var(--paper,#fff) 84%,transparent)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(175%)!important;
+  backdrop-filter:blur(22px) saturate(175%)!important;
+  border-bottom:1px solid var(--line)!important;
+  box-shadow:0 5px 24px rgba(22,28,45,.055);
+}
+body:not(.ui-lite) .sheet{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--paper,#fff) 98%,#fff 2%),color-mix(in srgb,var(--paper,#fff) 90%,transparent))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(160%);
+  backdrop-filter:blur(22px) saturate(160%);
+}
+body:not(.ui-lite) .btn.light,
+body:not(.ui-lite) .icon-btn,
+body:not(.ui-lite) .chip:not(.on){
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  backdrop-filter:blur(12px) saturate(150%);
+}
+
+/* Mode ringan: no backdrop blur, no decorative shadows, stable solid surfaces. */
+body.ui-lite .card,
+body.ui-lite .stat,
+body.ui-lite .list-item,
+body.ui-lite .tabbar,
+body.ui-lite .notice,
+body.ui-lite .cd-card,
+body.ui-lite .vboard,
+body.ui-lite .thx-msg,
+body.ui-lite .tile,
+body.ui-lite .sec,
+body.ui-lite .ecard,
+body.ui-lite .candidate,
+body.ui-lite .ben,
+body.ui-lite .step-i,
+body.ui-lite .saved-panel,
+body.ui-lite .settings-card,
+body.ui-lite .sheet,
+body.ui-lite .top,
+body.ui-lite .footer,
+body.ui-lite .side,
+body.ui-lite .btn,
+body.ui-lite .btn.light,
+body.ui-lite .icon-btn,
+body.ui-lite .chip,
+body.ui-lite .notice,
+body.ui-lite .pill,
+body.ui-lite .ov,
+body.ui-lite .nt,
+body.ui-lite .scrim{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+body.ui-lite .card,
+body.ui-lite .stat,
+body.ui-lite .list-item,
+body.ui-lite .tabbar,
+body.ui-lite .notice,
+body.ui-lite .cd-card,
+body.ui-lite .vboard,
+body.ui-lite .thx-msg,
+body.ui-lite .tile,
+body.ui-lite .sec,
+body.ui-lite .ecard,
+body.ui-lite .candidate,
+body.ui-lite .ben,
+body.ui-lite .step-i,
+body.ui-lite .saved-panel,
+body.ui-lite .settings-card{
+  background:var(--paper,#fff)!important;
+  border:1px solid rgba(30,35,48,.10)!important;
+}
+body.ui-lite .top{background:color-mix(in srgb,var(--paper,#fff) 96%,transparent)!important;border-bottom:1px solid var(--line)!important}
+body.ui-lite .sheet{background:var(--paper,#fff)!important;border:1px solid var(--line)!important}
+
+/* Inputs: consistent sizing, legibility and focus feedback. */
+.field input,.field select,.field textarea,
+input:not([type="checkbox"]):not([type="radio"]),
+select,textarea{
+  min-height:44px;
+  border-radius:13px!important;
+  line-height:1.4;
+}
+.field textarea,textarea{min-height:104px}
+input[type="checkbox"],input[type="radio"]{accent-color:var(--accent,#171717)}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid var(--ui-focus)!important;
+  outline-offset:3px!important;
+}
+.field label{line-height:1.4}
+input::placeholder,textarea::placeholder{color:#777d87!important}
+button:disabled,.btn:disabled{cursor:not-allowed;filter:saturate(.55)}
+
+/* Buttons and interactive surfaces: clear feedback without excessive motion. */
+.btn,.icon-btn,.tabbar button,.chip,.grade,.nav,.qv-i,.candidate,.list-item{
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease!important;
+}
+.btn,.tabbar button,.chip,.grade{min-height:42px}
+@media(hover:hover) and (pointer:fine){
+  body:not(.ui-lite) .card:not(.hero):hover,
+  body:not(.ui-lite) .candidate:hover,
+  body:not(.ui-lite) .list-item:hover{
+    box-shadow:var(--ui-shadow-hover)!important;
+  }
+  .btn:not(:disabled):hover{transform:translateY(-1px)}
+}
+.btn:active:not(:disabled),.icon-btn:active:not(:disabled),.tabbar button:active{transform:scale(.98)}
+
+/* Better rhythm and mobile ergonomics. */
+.page-head{padding:clamp(17px,2.3vw,25px)!important}
+.page-head h1{font-size:clamp(22px,3vw,30px);line-height:1.15;letter-spacing:-.045em}
+.page-head p{max-width:72ch;line-height:1.65}
+.section-title{letter-spacing:-.025em;line-height:1.25}
+.content{padding-block:clamp(20px,3vw,40px)}
+.grid{align-items:stretch}
+.card{min-width:0}
+.table-wrap{overscroll-behavior-x:contain}
+@media(max-width:720px){
+  .top{height:64px;padding-inline:14px}
+  .content{padding:18px 14px 34px}
+  .page-head{gap:10px;margin-bottom:14px}
+  .card{padding:16px}
+  .form-actions{align-items:stretch}
+  .form-actions>.btn{min-height:44px}
+  .list-item{gap:10px}
+}
+@media(max-width:380px){
+  .content{padding-inline:11px}
+  .card{padding:14px;border-radius:18px}
+  .page-head h1{font-size:21px}
+  .btn{padding-inline:12px}
+}
+
+/* Keep the hero ornament behind content and non-interactive. */
+.hero{isolation:isolate}
+.hero::after{z-index:0!important;pointer-events:none!important}
+.hero>*{position:relative;z-index:1}
+
+/* Respect operating-system accessibility settings regardless of selected mode. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.001ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.001ms!important;
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  body:not(.ui-lite) .card,
+  body:not(.ui-lite) .stat,
+  body:not(.ui-lite) .list-item,
+  body:not(.ui-lite) .tabbar,
+  body:not(.ui-lite) .notice,
+  body:not(.ui-lite) .cd-card,
+  body:not(.ui-lite) .vboard,
+  body:not(.ui-lite) .candidate,
+  body:not(.ui-lite) .top{
+    background:#fff!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
 }
