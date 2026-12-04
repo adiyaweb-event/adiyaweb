@@ -92,8 +92,13 @@ async function sbSave(){
   const evs=events||[];
   const now=new Date().toISOString();
   try{
-    const r1=await sb.from("app_state").upsert({id:SB_ROW,data:rest,updated_at:savedAt});
-    if(r1.error)return toast("Gagal simpan: "+r1.error.message);
+    // Hanya halaman admin yang boleh menulis app_state (akun panitia, data umum, dll.).
+    // Halaman publik bisa berjalan dengan M lokal yang belum memuat app_state;
+    // jangan biarkan penyimpanan awal halaman publik menimpa accts menjadi [].
+    if(window.ADMIN_PAGE){
+      const r1=await sb.from("app_state").upsert({id:SB_ROW,data:rest,updated_at:savedAt});
+      if(r1.error)return toast("Gagal simpan: "+r1.error.message);
+    }
     if(evs.length){
       if(window.ADMIN_PAGE){
         try{
