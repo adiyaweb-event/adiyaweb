@@ -122,6 +122,133 @@ async function sbSave(){
     window.loadedAt=savedAt;
   }catch(err){toast("Error Supabase: "+err.message)}
 }
+// ===== ADIYA LIVE SYNC: kirim sinyal perubahan, ambil snapshot terbaru, patch DOM =====
+let adiyaEventsChannel=null, adiyaStateChannel=null, liveRefreshTimer=null, liveRefreshBusy=false, liveRefreshPending=false;
+const liveBlocked=()=>!!document.querySelector("#modal")||!!document.querySelector(".form-wrap:not(.closed)")||!!document.activeElement?.matches?.("input,textarea,select,[contenteditable='true']")||!!window.scanStream;
+function liveNodeKey(n){
+  if(!n||n.nodeType!==1)return "";
+  for(const a of ["id","data-live-key","data-id","data-code","data-eid"]){const v=n.getAttribute(a);if(v)return a+":"+v}
+  return "";
+}
+function liveCompatible(a,b){return !!a&&!!b&&a.nodeType===b.nodeType&&(a.nodeType!==1||a.tagName===b.tagName)}
+function liveMorphNode(oldNode,newNode){
+  if(!liveCompatible(oldNode,newNode)){oldNode.replaceWith(newNode);return newNode}
+  if(oldNode.nodeType===3||oldNode.nodeType===8){if(oldNode.nodeValue!==newNode.nodeValue)oldNode.nodeValue=newNode.nodeValue;return oldNode}
+  if(oldNode.nodeType!==1)return oldNode;
+  const tag=oldNode.tagName;
+  const keepValue=/^(INPUT|TEXTAREA|SELECT)$/.test(tag),value=keepValue?oldNode.value:null,checked=tag==="INPUT"?oldNode.checked:null,scrollTop=oldNode.scrollTop,scrollLeft=oldNode.scrollLeft;
+  const attrs=new Map([...newNode.attributes].map(a=>[a.name,a.value]));
+  [...oldNode.attributes].forEach(a=>{if(!attrs.has(a.name))oldNode.removeAttribute(a.name)});
+  attrs.forEach((v,k)=>{if(oldNode.getAttribute(k)!==v)oldNode.setAttribute(k,v)});
+  // Pertahankan nilai input yang sedang digunakan agar sinkronisasi tidak menghapus ketikan.
+  if(keepValue){try{oldNode.value=value;if(tag==="INPUT")oldNode.checked=checked}catch(e){}}
+  // Handler yang dipasang melalui properti (onclick, onchange, dst.) ikut diperbarui.
+  for(const k of ["onclick","onchange","oninput","onsubmit","onkeydown","onkeyup","onblur","onfocus","onload","onerror","onmouseenter","onmouseleave"]){
+    if(oldNode[k]!==newNode[k])oldNode[k]=newNode[k];
+  }
+  liveMorphChildren(oldNode,newNode);
+  oldNode.scrollTop=scrollTop;oldNode.scrollLeft=scrollLeft;
+  return oldNode;
+}
+function liveMorphChildren(target,source){
+  const old=[...target.childNodes],used=new Set(),next=[];
+  const keyed=new Map();old.forEach(n=>{const k=liveNodeKey(n);if(k&&!keyed.has(k))keyed.set(k,n)});
+  [...source.childNodes].forEach((fresh,i)=>{
+    const k=liveNodeKey(fresh);let match=k?keyed.get(k):null;
+    if(match&&used.has(match))match=null;
+    if(!match&&old[i]&&!used.has(old[i])&&liveCompatible(old[i],fresh))match=old[i];
+    if(!match){match=old.find(n=>!used.has(n)&&!liveNodeKey(n)&&liveCompatible(n,fresh))||null}
+    if(match){used.add(match);next.push(liveMorphNode(match,fresh))}else next.push(fresh);
+  });
+  target.replaceChildren(...next);
+}
+function renderLivePatch(){
+  const app=document.getElementById("app");if(!app)return;
+  const oldChildren=[...app.childNodes];
+  window._livePatchInProgress=true;
+  try{
+    render();
+    const freshChildren=[...app.childNodes],oldBox=document.createElement("div"),newBox=document.createElement("div");
+    oldBox.append(...oldChildren);newBox.append(...freshChildren);
+    liveMorphChildren(oldBox,newBox);
+    app.replaceChildren(...oldBox.childNodes);
+  }finally{window._livePatchInProgress=false}
+}
+async function refreshRealtimeSnapshot(){
+  if(liveRefreshBusy){liveRefreshPending=true;return}
+  if(!sb||!window.bootDone||document.hidden)return;
+  if(liveBlocked()){liveRefreshPending=true;return}
+  if(IS_ADMIN&&!window.adminOk)return;
+  liveRefreshBusy=true;
+  try{
+    let changed=false,oldEvents=M.events||[];
+    if(IS_ADMIN){
+      const [a,b]=await Promise.all([
+        sb.from("app_state").select("data,updated_at").eq("id",SB_ROW).maybeSingle(),
+        sb.from("events").select("id,data").order("updated_at",{ascending:true})
+      ]);
+      if(a.error||b.error)throw(a.error||b.error);
+      const next={...(a.data?.data||{}),events:(b.data||[]).map(r=>r.data)};
+      const before=JSON.stringify({state:M,events:M.events});
+      const after=JSON.stringify({state:next,events:next.events});
+      if(before!==after){M=next;changed=true}
+      window.loadedAt=a.data?.updated_at||window.loadedAt;
+      window.myEpoch=window.myEpoch??"";
+      knownEv=new Set(M.events.map(e=>e.id));
+    }else{
+      let nextEvents=[];
+      const tp=tokPayload(window.staffTok||"");
+      if(tp?.role==="panitia"){
+        const d=await fetch(STAFF_API_FN,{method:"POST",headers:APIH,body:JSON.stringify({action:"read",token:window.staffTok})}).then(r=>r.json());
+        if(!d.data)throw new Error(d.error||"Data event panitia tidak dapat dimuat");
+        nextEvents=[d.data];
+      }else{
+        const r=await sb.from("events_public").select("id,data").order("updated_at",{ascending:true});
+        if(r.error)throw r.error;
+        nextEvents=(r.data||[]).map(x=>x.data);
+        if(tp?.eid)nextEvents=nextEvents.filter(e=>e.id===tp.eid);
+      }
+      const before=JSON.stringify(oldEvents),after=JSON.stringify(nextEvents);
+      if(before!==after){
+        const oldById=new Map(oldEvents.map(e=>[e.id,e]));
+        nextEvents.forEach(e=>{
+          const prior=oldById.get(e.id),seen=prior?.db?.voteLog?.length||0;
+          (e.db?.voteLog||[]).slice(seen).forEach(v=>notif(`${v.by} memberi ${v.q} voting`,`${v.teamName} · ${e.db?.event?.name||"Event"}`));
+          if(e.db)ensure(e.db);
+        });
+        M.events=nextEvents;changed=true;
+      }
+    }
+    if(changed){
+      M.events.forEach(e=>{if(e.db)ensure(e.db)});
+      memStore.setItem("adiya_v4",JSON.stringify(M));
+      renderLivePatch();
+    }
+  }catch(e){console.warn("Adiya Realtime sync:",e.message||e)}
+  finally{
+    liveRefreshBusy=false;
+    if(liveRefreshPending&&!liveBlocked()){liveRefreshPending=false;scheduleRealtimeRefresh()}
+  }
+}
+function scheduleRealtimeRefresh(){
+  clearTimeout(liveRefreshTimer);
+  liveRefreshTimer=setTimeout(refreshRealtimeSnapshot,180);
+}
+function startAdiyaRealtime(){
+  if(!sb||!window.bootDone)return;
+  if(!adiyaEventsChannel){
+    adiyaEventsChannel=sb.channel("adiya:events")
+      .on("broadcast",{event:"changed"},scheduleRealtimeRefresh)
+      .subscribe();
+  }
+  if(IS_ADMIN&&!adiyaStateChannel){
+    adiyaStateChannel=sb.channel("adiya:app-state")
+      .on("broadcast",{event:"changed"},scheduleRealtimeRefresh)
+      .subscribe();
+  }
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(liveRefreshPending&&!liveBlocked()){liveRefreshPending=false;scheduleRealtimeRefresh()}},180));
+
 async function sbLoad(){
   if(!sb){toast("Supabase belum termuat. Cek koneksi internet.");return}
   if(!window.ADMIN_PAGE&&window.staffTok){
@@ -129,7 +256,7 @@ async function sbLoad(){
     if(sp&&sp.role==="panitia"){
       try{
         const d=await fetch(STAFF_API_FN,{method:"POST",headers:APIH,body:JSON.stringify({action:"read",token:window.staffTok})}).then(x=>x.json());
-        if(d.data){M.events=[d.data];ensure(d.data.db);memStore.setItem("adiya_v4",JSON.stringify(M));render();return}
+        if(d.data){M.events=[d.data];ensure(d.data.db);memStore.setItem("adiya_v4",JSON.stringify(M));render();startAdiyaRealtime();return}
       }catch(e){}
     }
   }
@@ -144,7 +271,7 @@ async function sbLoad(){
     const evRows=b.data||[];
     // Semua query utama berhasil. Mulai sekarang penyimpanan admin boleh dilakukan.
     if(IS_ADMIN)window.adminDataLoaded=true;
-    if(!IS_ADMIN){M.events=evRows.map(r=>r.data);M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});knownEv=new Set();memStore.setItem("adiya_v4",JSON.stringify(M));const first0=!window.bootDone;window.bootDone=true;if(first0)route();document.body.classList.toggle("quiet-render",!first0);render();document.body.classList.remove("quiet-render");return}
+    if(!IS_ADMIN){M.events=evRows.map(r=>r.data);M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});knownEv=new Set();memStore.setItem("adiya_v4",JSON.stringify(M));const first0=!window.bootDone;window.bootDone=true;if(first0)route();document.body.classList.toggle("quiet-render",!first0);render();document.body.classList.remove("quiet-render");startAdiyaRealtime();return}
     const general=IS_ADMIN?a.data?.data:null;
     window.loadedAt=IS_ADMIN?(a.data?.updated_at||""):undefined;
     if(IS_ADMIN){window.myEpoch=rr.data?.data?.at||""}
@@ -159,6 +286,7 @@ async function sbLoad(){
       M={events:[],accts:[],users:[],pusers:[],wd:[],hist:[],sess:{},lock:{},root:{},org:null,rootIn:false};
       memStore.setItem("adiya_v4",JSON.stringify(M));
       render();
+      startAdiyaRealtime();
       return;
     }
     M.events.forEach(ev=>{if(ev.db)ensure(ev.db)});
@@ -179,6 +307,7 @@ async function sbLoad(){
     if(quiet)document.body.classList.add("quiet-render");
     render();
     if(quiet)document.body.classList.remove("quiet-render");
+    startAdiyaRealtime();
   }catch(err){toast("Error Supabase: "+err.message)}
 }
 /* ADIYA — satu file JS (gabungan app + v4 + v5 + content, tanpa definisi ganda) */
@@ -323,10 +452,10 @@ function modal(h,cls="",quiet){
   if(!had&&!modalPushed&&!window.noPush){try{history.pushState({modal:1},"",location.href)}catch(e){}modalPushed=true}
   return m.firstChild
 }
-function closeModal(){let m=$("#modal");if(!m)return;let cb=window.onPayClosed;window.onPayClosed=null;m.id="";m.classList.add("out");setTimeout(()=>m.remove(),180);if(modalPushed){modalPushed=false;ignorePop++;history.back()}if(cb)setTimeout(cb,320)}
+function closeModal(){let m=$("#modal");if(!m)return;let cb=window.onPayClosed;window.onPayClosed=null;m.id="";m.classList.add("out");setTimeout(()=>m.remove(),180);if(modalPushed){modalPushed=false;ignorePop++;history.back()}if(cb)setTimeout(cb,320);setTimeout(()=>{if(liveRefreshPending&&!liveBlocked()){liveRefreshPending=false;scheduleRealtimeRefresh()}},240)}
 function notif(t,s){let n=document.createElement("div");n.className="nt";n.innerHTML=`<i>${ic("vote")}</i><div><b>${esc(t)}</b><small>${esc(s)}</small></div>`;$("#notifs").appendChild(n);setTimeout(()=>{n.classList.add("out");setTimeout(()=>n.remove(),300)},4800)}
 const qr=t=>{try{let q=qrcode(0,"M");q.addData(t);q.make();return q.createSvgTag(5,0)}catch(e){return `<div class="noqr">QR butuh internet untuk memuat pustaka.<br>Kode: ${esc(t)}</div>`}};
-addEventListener("storage",e=>{if(e.key!=="adiya_v4"||!e.newValue)return;let N;try{N=JSON.parse(e.newValue)}catch(x){return}N.events.forEach(n=>{let o=evOf(n.id),seen=o?(o.db.voteLog||[]).length:(n.db.voteLog||[]).length;(n.db.voteLog||[]).slice(seen).forEach(v=>notif(`${v.by} memberi ${v.q} voting`,`${v.teamName} · ${n.db.event.name}`))});M=N;if(!$("#modal"))render();else{ctx();window.refreshLive&&refreshLive()}});
+addEventListener("storage",e=>{if(e.key==="adiya_v4"&&e.newValue)scheduleRealtimeRefresh()});
 function checkout(o){let q=o.min||1,m=PM[0],nm=window.myName?myName():"",busy=false;const draw=()=>{window._ck=o;window._cq=q;let s=modal(`<button class="x">${ic("close")}</button><h2 class="mh">${o.title}</h2><p class="ms">${esc(o.sub)}</p>${o.live?`<div class="live" id="lv">${o.live(q)}</div>`:""}<div class="lbl">${o.qtyLabel}</div>${o.presets?`<div class="chips" style="margin-bottom:10px">${o.presets.map(p=>`<button class="chip ${q===p?"on":""}" data-p="${p}">${p}</button>`).join("")}</div>`:""}<div class="stepper"><button data-d="-1" aria-label="Kurangi">−</button><input id="cq" class="qty-in" type="number" inputmode="numeric" min="${o.min||1}" max="${o.max}" value="${q}" aria-label="${o.qtyLabel}"><button data-d="1" aria-label="Tambah">+</button></div><small class="hint">Ketik jumlah langsung · maks. ${o.max}</small><div class="lbl">Nama</div><input id="cnm" placeholder="Nama kamu (opsional)" value="${esc(nm)}"><div class="lbl">Metode pembayaran</div><div class="chips">${PM.map(p=>`<button class="chip ${m===p?"on":""}" data-m="${p}">${p}</button>`).join("")}</div><div class="sum"><span id="sl">${q} × ${money(o.price)}</span><b id="st">${money(q*o.price)}</b></div><button class="btn pay" id="cpay">Bayar ${money(q*o.price)} via ${m}</button>`,"",true),keep=()=>nm=$("#cnm").value,clamp=v=>Math.max(o.min||1,Math.min(o.max,v));
 s.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{keep();q=clamp(q+ +b.dataset.d);draw()});s.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{keep();q=clamp(+b.dataset.p);draw()});s.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{keep();m=b.dataset.m;draw()});let qi=$("#cq"),upd=()=>{$("#sl").textContent=q+" × "+money(o.price);$("#st").textContent=money(q*o.price);if(!busy)$("#cpay").textContent="Bayar "+money(q*o.price)+" via "+m;if(o.live&&$("#lv"))$("#lv").innerHTML=o.live(q);s.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("on",q===+b.dataset.p));window._cq=q};qi.oninput=()=>{let v=parseInt(qi.value);if(isNaN(v)||v<1)return;q=clamp(v);if(q!==v)qi.value=q;upd()};qi.onblur=()=>{qi.value=q};qi.onfocus=()=>qi.select();
 $("#cpay").onclick=()=>{if(busy)return;busy=true;keep();$("#cpay").innerHTML='<span class="spin"></span> Memproses…';setTimeout(()=>o.pay(q,m,nm.trim()||"Pengunjung"),1000)}};draw()}
@@ -841,7 +970,7 @@ let render=()=>{
     if(window.EVENT_PAGE&&!cur){location.replace("index.html");return}
     if(!window.EVENT_PAGE&&cur){location.replace("event.html?event="+encodeURIComponent(cur)+keyOf());return}
   }
-  applyUiPrefs();if(IS_ADMIN){if(mode!=="root"&&!(mode==="admin"&&imp))mode="root";if(STAT.includes(page)||page==="history")page="dash";AU.role="admin"}else{if(mode==="root"){mode="public";cur=null;page="home"}if(AU.role==="admin")AU.role="panitia"}if(page==="all"){if(window.EVENT_PAGE){location.href="index.html";return}cur=null;page="home"}ctx();applyTheme();let rk=keyOf()+"|"+(cur||"")+"|"+(me()?.role||""),chg=rk!==window._rk;document.body.classList.remove("noscroll");let oldLogo=document.querySelector(".top-logo");document.getElementById("app").innerHTML=shell();{let nl=document.querySelector(".top-logo");if(oldLogo&&nl)nl.replaceWith(oldLogo)}if(chg){$("#content").classList.add("pg");if(window._rk)scrollTo(0,0);window._rk=rk}pageFn()($("#content"));wpSync();document.querySelectorAll(".lvc").forEach(e=>{e.scrollLeft=0});if(mode==="public"&&cur&&page==="home"){const h=document.querySelector("#content .hero");if(h){h.insertAdjacentHTML("afterend",countdownsHtml());cdTick()}}sync();afterRender(chg)};
+  applyUiPrefs();if(IS_ADMIN){if(mode!=="root"&&!(mode==="admin"&&imp))mode="root";if(STAT.includes(page)||page==="history")page="dash";AU.role="admin"}else{if(mode==="root"){mode="public";cur=null;page="home"}if(AU.role==="admin")AU.role="panitia"}if(page==="all"){if(window.EVENT_PAGE){location.href="index.html";return}cur=null;page="home"}ctx();applyTheme();let rk=keyOf()+"|"+(cur||"")+"|"+(me()?.role||""),chg=rk!==window._rk;document.body.classList.remove("noscroll");let oldLogo=document.querySelector(".top-logo");document.getElementById("app").innerHTML=shell();{let nl=document.querySelector(".top-logo");if(oldLogo&&nl)nl.replaceWith(oldLogo)}if(chg){$("#content").classList.add("pg");if(window._rk&&!window._livePatchInProgress)scrollTo(0,0);window._rk=rk}pageFn()($("#content"));wpSync();document.querySelectorAll(".lvc").forEach(e=>{e.scrollLeft=0});if(mode==="public"&&cur&&page==="home"){const h=document.querySelector("#content .hero");if(h){h.insertAdjacentHTML("afterend",countdownsHtml());cdTick()}}sync();afterRender(chg)};
 let participantLogout=logout;
 const showCode=(t,code)=>{modal(`<button class="x">${ic("close")}</button><h2 class="mh">${t}</h2><p class="ms">Simpan atau bagikan kode ini sekarang. Kode hanya ditampilkan sekali; jika hilang, buat ulang kodenya.</p><div class="code-box">${code}</div><button class="btn pay" id="cc">${ic("copy")} Salin kode</button>`);$("#cc").onclick=()=>navigator.clipboard?.writeText(code).then(()=>toast("Kode disalin")).catch(()=>toast(code))};
 const fld=(id,l,t="text")=>`<div class="field" style="margin-top:12px"><label>${l}</label><input id="${id}" type="${t}" autocomplete="off"></div>`;
@@ -1065,6 +1194,7 @@ const ctaDuo=()=>{let to=ticketOnline(),vo=voteOnline();return `<div class="cta-
 const offlineCard=()=>`<div class="card off-card"><div class="off-ic">${ic("ticket")}</div><b>Tiket tersedia hanya secara offline</b><small>Penjualan tiket online belum dibuka. Silakan beli langsung di lokasi event atau tanyakan ke panitia.</small><button class="btn" onclick="contactPanitia('tiket')">${ic("users")} Hubungi panitia</button></div>`;
 const footer=()=>`<footer class="footer"><div class="ft-grid"><div class="ft-brand"><img src="logo-adiya.png" alt="Adiya"><p>Sistem manajemen kompetisi: penilaian digital, tiket QR, dan voting publik dalam satu tempat.</p></div>${IS_ADMIN?"":`<div class="ft-col"><h5>Informasi</h5>${[["about","Tentang Adiya"],["pricing","Harga layanan"],["faq","Pusat bantuan"],["tou","Terms of Use"],["terms","Syarat & Ketentuan"],["refund","Kebijakan Refund"],["contact","Kontak"],["settings","Pengaturan"]].map(([p,l])=>`<a href="#/${p}" onclick="event.preventDefault();go('${p}')">${l}</a>`).join("")}</div>`}<div class="ft-col"><h5>Hubungi kami</h5><a class="ft-wa" href="${WA_CHAT}" target="_blank" rel="noopener noreferrer">${WA_ICON}<span>WhatsApp ${WA_SHOW}</span></a>${contactLines()}<small>Pemesanan layanan, bantuan teknis, dan laporan masalah.</small></div></div><div class="ft-bar"><span>© 2026 Adiya Competition System. Hak cipta dilindungi.</span><span>PROFESSIONAL • ORGANIZED • RESPONSIVE</span></div></footer>`;
 function afterRender(chg){ /* V20: hitung naik singkat ~0,45 dtk, lembut; mati otomatis bila perangkat reduce motion */
+  if(window._livePatchInProgress)return;
   if(matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   if(uiPrefs.lite)return;
   document.querySelectorAll(".stat strong").forEach(el=>{
@@ -1209,7 +1339,8 @@ function publicHome(c){
 }
 
 document.addEventListener("click",e=>{if(e.target.closest?.("input[type=file]"))window.pickAt=Date.now()},true);
-document.addEventListener("visibilitychange",()=>{if(document.hidden||$("#modal")||IS_ADMIN)return;if(Date.now()-(window.pickAt||0)<120000||document.querySelector(".form-wrap:not(.closed)"))return;if(Date.now()-(window.lastSaveAt||0)<5000)return;sbLoad()});
+// Tidak ada refresh berkala atau pemuatan ulang saat tab kembali aktif.
+// Data lintas perangkat masuk melalui Supabase Realtime di bawah.
 
 
 /* ===== v22: wallpaper 9:16 sebagai latar beranda event (bukan banner foto di kartu) ===== */
