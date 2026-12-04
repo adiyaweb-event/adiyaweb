@@ -1750,7 +1750,7 @@ html,body,#app,.shell{min-height:100%;min-height:100dvh}
 .settings-row small{color:var(--muted);font-size:12px;line-height:1.6;font-weight:500}
 .settings-seg{max-width:340px;min-width:230px}
 .settings-seg button{flex:1;white-space:nowrap}
-body.ui-lite *,body.ui-lite *::before,body.ui-lite *::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+body.ui-lite *:not(.qv-track):not(.spm-track),body.ui-lite *:not(.qv-track):not(.spm-track)::before,body.ui-lite *:not(.qv-track):not(.spm-track)::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 body.ui-lite .card,body.ui-lite .sheet,body.ui-lite .list-item,body.ui-lite .tabbar,body.ui-lite .notice,body.ui-lite .pill,body.ui-lite .cd-card,body.ui-lite .vboard,body.ui-lite header,body.ui-lite .top,body.ui-lite .footer,body.ui-lite input,body.ui-lite select,body.ui-lite textarea{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 body.ui-lite .rv{opacity:1!important;transform:none!important}
 @media(max-width:600px){.settings-row{align-items:flex-start;flex-direction:column}.settings-seg{width:100%;max-width:none;min-width:0}}
