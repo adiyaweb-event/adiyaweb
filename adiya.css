@@ -1783,3 +1783,7 @@ body.has-wp .page-head h1,body.has-wp .page-head p{color:#fff}
 /* v25: deskripsi halaman dibuat putih seperti judul "Portal event" */
 .page-head h1,.page-head p{color:#fff}
 body.has-wp .page-head h1,body.has-wp .page-head p{color:#fff}
+
+/* v26: teks di atas wallpaper dibuat mudah dibaca: latar gelap tipis di belakang teks */
+body.has-wp .page-head h1,body.has-wp .page-head p{display:inline-block;max-width:100%;background:rgba(0,0,0,.62);padding:3px 10px;border-radius:8px;text-shadow:0 1px 3px #000,0 0 8px #000;filter:none;color:#fff}
+body.has-wp .page-head h1{margin-bottom:6px}
