@@ -2044,3 +2044,145 @@ button:disabled,.btn:disabled{cursor:not-allowed;filter:saturate(.55)}
     backdrop-filter:none!important;
   }
 }
+
+/* ===== ADIYA iOS-INSPIRED LIQUID GLASS — v22 ===== */
+:root{
+  --ios-glass-light:rgba(255,255,255,.58);
+  --ios-glass-mid:rgba(255,255,255,.42);
+  --ios-glass-edge:rgba(255,255,255,.78);
+  --ios-glass-shadow:0 18px 46px rgba(24,32,54,.13),0 3px 10px rgba(24,32,54,.06),inset 0 1px 0 rgba(255,255,255,.88);
+  --ios-text:#1c1c1e;
+  --ios-muted:#515763;
+}
+body:not(.ui-lite){
+  background-image:
+    radial-gradient(ellipse at 12% 5%,rgba(255,255,255,.9),transparent 34%),
+    radial-gradient(ellipse at 92% 14%,color-mix(in srgb,var(--accent,#8aa8ff) 26%,transparent),transparent 38%),
+    radial-gradient(ellipse at 50% 100%,rgba(125,155,255,.16),transparent 42%),
+    linear-gradient(145deg,#eef1f8,#e7eaf2 52%,#f5f6fa)!important;
+}
+body.themed:not(.ui-lite){
+  background-image:
+    radial-gradient(ellipse at 12% 5%,rgba(255,255,255,.88),transparent 34%),
+    radial-gradient(ellipse at 92% 14%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 42%),
+    radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--accent-soft) 45%,transparent),transparent 46%),
+    linear-gradient(145deg,#edf0f7,#e8ebf2 55%,#f6f7fb)!important;
+}
+body:not(.ui-lite) .card,
+body:not(.ui-lite) .sheet,
+body:not(.ui-lite) .stat,
+body:not(.ui-lite) .sec,
+body:not(.ui-lite) .tile,
+body:not(.ui-lite) .ecard,
+body:not(.ui-lite) .candidate,
+body:not(.ui-lite) .ben,
+body:not(.ui-lite) .step-i,
+body:not(.ui-lite) .saved-panel,
+body:not(.ui-lite) .settings-card,
+body:not(.ui-lite) .tabbar,
+body:not(.ui-lite) .list-item,
+body:not(.ui-lite) .notice,
+body:not(.ui-lite) .vboard,
+body:not(.ui-lite) .thx-msg,
+body:not(.ui-lite) details,
+body:not(.ui-lite) .cd-mini{
+  background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.36))!important;
+  -webkit-backdrop-filter:blur(26px) saturate(190%)!important;
+  backdrop-filter:blur(26px) saturate(190%)!important;
+  border:1px solid var(--ios-glass-edge)!important;
+  box-shadow:var(--ios-glass-shadow)!important;
+  color:var(--ios-text)!important;
+  position:relative;
+  isolation:isolate;
+}
+/* Kilau bergerak halus di permukaan, tanpa menutupi isi kartu. */
+body:not(.ui-lite) .card::after,
+body:not(.ui-lite) .stat::after,
+body:not(.ui-lite) .sec::after,
+body:not(.ui-lite) .tile::after,
+body:not(.ui-lite) .ecard::after,
+body:not(.ui-lite) .cd-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:linear-gradient(112deg,transparent 8%,rgba(255,255,255,0) 34%,rgba(255,255,255,.42) 49%,rgba(255,255,255,0) 64%,transparent 92%);
+  background-size:240% 100%;opacity:.46;animation:iosGlassShimmer 10s ease-in-out infinite;
+}
+body:not(.ui-lite) .card>* ,body:not(.ui-lite) .stat>* ,body:not(.ui-lite) .sec>* ,
+body:not(.ui-lite) .tile>* ,body:not(.ui-lite) .ecard>* ,body:not(.ui-lite) .cd-card>*{position:relative;z-index:1}
+@keyframes iosGlassShimmer{0%,100%{background-position:130% 0;opacity:.22}50%{background-position:-30% 0;opacity:.58}}
+body:not(.ui-lite) .top{
+  background:rgba(247,249,255,.58)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(190%)!important;
+  backdrop-filter:blur(30px) saturate(190%)!important;
+  border-bottom:1px solid rgba(255,255,255,.78)!important;
+  box-shadow:0 8px 30px rgba(24,32,54,.09)!important;
+}
+body:not(.ui-lite) .tabbar{
+  background:rgba(255,255,255,.62)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(190%)!important;
+  backdrop-filter:blur(28px) saturate(190%)!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+}
+body:not(.ui-lite) .btn.light,body:not(.ui-lite) .icon-btn,body:not(.ui-lite) .chip:not(.on),
+body:not(.ui-lite) input,body:not(.ui-lite) select,body:not(.ui-lite) textarea{
+  background:rgba(255,255,255,.68)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(175%)!important;
+  backdrop-filter:blur(16px) saturate(175%)!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+}
+/* Kontras aman: kartu kaca terang selalu memakai teks gelap, termasuk label dan tanggal. */
+body:not(.ui-lite) .card:not(.hero),body:not(.ui-lite) .sheet,
+body:not(.ui-lite) .stat,body:not(.ui-lite) .sec,body:not(.ui-lite) .tile,
+body:not(.ui-lite) .ecard,body:not(.ui-lite) .candidate,body:not(.ui-lite) .ben,
+body:not(.ui-lite) .step-i,body:not(.ui-lite) .saved-panel,body:not(.ui-lite) .settings-card{
+  color:var(--ios-text)!important;
+}
+body:not(.ui-lite) .card:not(.hero) :is(h1,h2,h3,h4,h5,p,span,b,strong,label,small,li,em),
+body:not(.ui-lite) .sheet :is(h1,h2,h3,h4,h5,p,span,b,strong,label,small,li,em),
+body:not(.ui-lite) .stat :is(h1,h2,h3,h4,h5,p,span,b,strong,label,small),
+body:not(.ui-lite) .sec :is(h1,h2,h3,h4,h5,p,span,b,strong,label,small,li),
+body:not(.ui-lite) .tile :is(h1,h2,h3,h4,h5,p,span,b,strong,label,small),
+body:not(.ui-lite) .ecard :is(h1,h2,h3,h4,h5,p,span,b,strong,label,small){color:var(--ios-text)!important;text-shadow:none!important}
+body:not(.ui-lite) .card:not(.hero) :is(small,.muted,.hint,.ms,.sub,.desc),
+body:not(.ui-lite) .sheet :is(small,.muted,.hint,.ms,.sub,.desc),
+body:not(.ui-lite) .stat small,body:not(.ui-lite) .sec small{color:var(--ios-muted)!important;opacity:1!important}
+/* Kartu jadwal khusus: kaca gelap beraksen, agar judul dan hitung mundur putih tetap kontras. */
+body:not(.ui-lite) .cd-card{
+  background:linear-gradient(135deg,rgba(20,25,42,.94),rgba(38,48,76,.84))!important;
+  color:#fff!important;border:1px solid rgba(255,255,255,.34)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(175%)!important;backdrop-filter:blur(28px) saturate(175%)!important;
+  box-shadow:0 18px 42px color-mix(in srgb,var(--accent,#667eea) 24%,rgba(15,20,35,.28)),inset 0 1px 0 rgba(255,255,255,.34)!important;
+}
+body:not(.ui-lite) .cd-card :is(small,.cd-val,.cd-val span,.cd-val i){color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)!important}
+body:not(.ui-lite) .cd-val span{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.17)}
+body:not(.ui-lite) .cd-mini{background:rgba(255,255,255,.76)!important;color:#1c1c1e!important}
+body:not(.ui-lite) .cd-mini-t,body:not(.ui-lite) .cd-mini b{color:#20232b!important}
+/* Hero/banner mempertahankan teks putih di atas lapisan gelap yang sudah disediakan. */
+body:not(.ui-lite) .hero.has-banner :is(h1,h2,h3,p,span,small,b,strong){color:#fff!important}
+/* Mode ringan tetap solid, tanpa blur maupun kilau bergerak. */
+body.ui-lite .card::after,body.ui-lite .stat::after,body.ui-lite .sec::after,
+body.ui-lite .tile::after,body.ui-lite .ecard::after,body.ui-lite .cd-card::after{display:none!important;animation:none!important}
+@media(hover:hover) and (pointer:fine){
+  body:not(.ui-lite) .card:not(.hero):hover,body:not(.ui-lite) .stat:hover,
+  body:not(.ui-lite) .tile:hover,body:not(.ui-lite) .ecard:hover{
+    transform:translateY(-2px);box-shadow:0 22px 54px rgba(24,32,54,.17),inset 0 1px 0 rgba(255,255,255,.92)!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.ui-lite) .card::after,body:not(.ui-lite) .stat::after,body:not(.ui-lite) .sec::after,
+  body:not(.ui-lite) .tile::after,body:not(.ui-lite) .ecard::after,body:not(.ui-lite) .cd-card::after{animation:none!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  body:not(.ui-lite) .card,body:not(.ui-lite) .sheet,body:not(.ui-lite) .stat,
+  body:not(.ui-lite) .sec,body:not(.ui-lite) .tile,body:not(.ui-lite) .ecard,
+  body:not(.ui-lite) .candidate,body:not(.ui-lite) .ben,body:not(.ui-lite) .step-i,
+  body:not(.ui-lite) .saved-panel,body:not(.ui-lite) .settings-card{
+    background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+}
+/* Pertahankan warna label tombol yang memang memakai latar aksen/danger. */
+body:not(.ui-lite) .card:not(.hero) .btn:not(.light):not(.danger):not(.ghost),
+body:not(.ui-lite) .sheet .btn:not(.light):not(.danger):not(.ghost),
+body:not(.ui-lite) .card:not(.hero) .btn:not(.light):not(.danger):not(.ghost) :is(span,b,strong,svg),
+body:not(.ui-lite) .sheet .btn:not(.light):not(.danger):not(.ghost) :is(span,b,strong,svg){color:var(--accent-ink,#fff)!important}
+body:not(.ui-lite) .card:not(.hero) .btn.danger,body:not(.ui-lite) .sheet .btn.danger{color:#fff!important}
+body:not(.ui-lite) .card:not(.hero) .btn.ghost,body:not(.ui-lite) .sheet .btn.ghost{color:var(--ios-text)!important}
