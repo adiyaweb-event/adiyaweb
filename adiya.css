@@ -2398,3 +2398,28 @@ th{color:#444!important;background:#f3f3f1!important}
 .side [style*="color:#999" i],.side [style*="color:#aaa" i],.side [style*="color:#bbb" i],
 .hero [style*="color:#999" i],.hero [style*="color:#aaa" i],.price-card [style*="color:#999" i],.price-card [style*="color:#aaa" i],
 .tk-top [style*="color:#999" i],.tk-top [style*="color:#aaa" i]{color:#e2e2e2!important}
+
+
+/* ===== v30: kontras spesifik berdasarkan screenshot HP ===== */
+/* CTA terang pada hero: teks gelap di atas tombol putih, bukan putih di atas abu-abu. */
+body .hero .btn.light,
+body .hero .btn.light:visited{
+  background:#fff!important; background-image:none!important;
+  color:#111!important; -webkit-text-fill-color:#111!important;
+  border:1px solid #222!important; text-shadow:none!important; opacity:1!important;
+  backdrop-filter:none!important; -webkit-backdrop-filter:none!important;
+}
+body .hero .btn.light svg{color:#111!important;stroke:#111!important}
+/* Keterangan demo rekap peserta sebelumnya terlalu pucat di kartu putih. */
+.lp-p .lp-sh small,
+.lp-p .lp-r small{color:#555!important;opacity:1!important}
+.lp-p .lp-gr i{color:#555!important;border-color:#c9c9c9!important;background:#fff!important}
+.lp-p .lp-gr i.on{background:#111!important;border-color:#111!important;color:#fff!important}
+/* Pastikan leaderboard punya teks eksplisit pada kedua jenis permukaan. */
+.lp-p .lbr:not(.me),.lp-p .lbr:not(.me) .lbn span,.lp-p .lbr:not(.me)>b,.lp-p .lbr:not(.me) em{color:#171717!important}
+.lp-p .lbr.me,.lp-p .lbr.me .lbn span,.lp-p .lbr.me> b,.lp-p .lbr.me em{color:#fff!important}
+.lp-p .lbr.me .bar{background:#555!important}
+.lp-p .lbr.me .bar i{background:#fff!important}
+/* Sorotan saat teks dipilih di Android/Chrome juga harus tetap terbaca. */
+::selection{background:#2563eb!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+::-moz-selection{background:#2563eb!important;color:#fff!important}
