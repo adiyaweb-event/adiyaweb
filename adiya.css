@@ -2317,3 +2317,35 @@ input::placeholder,textarea::placeholder{color:#999!important;opacity:1}
 .cta-t .cta-ic{animation:ctaWiggle 3.8s ease-in-out infinite!important}
 .cta-v .cta-ic svg{animation:ctaBeat 2.4s ease-in-out infinite!important}
 .cta::before{animation:ctaShine 6s ease-in-out infinite!important}
+
+/* ===== v28: visual rhythm — beri ruang napas pada setiap komponen ===== */
+:root{--space-section:26px;--space-component:18px;--space-control:12px}
+/* Antarbagian utama tidak saling menempel. */
+.content>.page-head{margin-bottom:var(--space-section)!important}
+.content>.pg>*+*,.content>.lp>*+*,.content>.sec>*+*,.pg>*+*,.lp>*+*{margin-top:var(--space-component)}
+/* Jarak antarkartu, statistik, daftar, dan kelompok form dibuat konsisten. */
+:is(.grid,.stats,.egrid,.vote-grid,.benefits,.form-grid,.list,.feat,.tk-grid){gap:var(--space-component)!important}
+:is(.list,.feat){row-gap:14px!important}
+/* Beri jarak antar elemen dalam panel tanpa mengubah susunan header dan tombol. */
+:is(.card,.sheet,.sec,.tile,.stat,.candidate,.ben,.settings-card,.saved-panel)>:is(.section-title,h2,h3,p,.notice,.grid,.list,.form-grid,.table-wrap,.tabbar,.form-wrap,.divider){margin-bottom:var(--space-control)}
+:is(.card,.sheet,.sec,.tile,.stat,.candidate,.ben,.settings-card,.saved-panel)>:last-child{margin-bottom:0!important}
+/* Form lebih lega: label, field, tombol, dan grup input punya jarak jelas. */
+:is(.form-grid,.form-wrap,.field-group){row-gap:16px!important}
+.field{gap:9px!important}
+.form-actions{gap:12px!important;margin-top:20px!important}
+:is(.actions,.list-item .actions,.top-right,.chips,.crow,.tk-wrap){gap:10px!important}
+/* Baris informasi dan item daftar tidak saling berhimpitan. */
+.list{gap:13px!important}
+.list-item{padding:15px!important;gap:14px!important}
+.row{padding:15px 0!important;gap:14px!important}
+/* Tipografi lebih nyaman dibaca saat komponen memiliki beberapa baris. */
+:is(.card,.sheet,.sec,.tile,.notice,.list-item) :is(p,.muted,.desc,.hint){line-height:1.65}
+/* Ruang yang cukup di layar kecil tanpa membuat konten terlalu melebar. */
+@media(max-width:720px){
+  :root{--space-section:22px;--space-component:16px;--space-control:11px}
+  .content{padding-top:22px;padding-bottom:42px}
+  .page-head{gap:12px;margin-bottom:22px!important}
+  :is(.grid,.stats,.egrid,.vote-grid,.benefits,.form-grid,.list,.feat,.tk-grid){gap:15px!important}
+  .card{padding:17px!important}
+  .list-item{padding:13px!important}
+}
