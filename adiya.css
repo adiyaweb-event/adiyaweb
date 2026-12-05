@@ -2455,3 +2455,14 @@ body .hero .btn.light svg{color:#111!important;stroke:#111!important}
 .qv-wrap.card .qv-i:disabled{opacity:.72}
 .qv-wrap.card .lvc{margin:0 0 12px}
 @media(max-width:480px){.qv-wrap.card{padding:14px;border-radius:18px}.qv-wrap.card .qv-h{align-items:flex-start;flex-direction:column;gap:4px}}
+
+
+/* ===== v33: pertahankan marquee Vote cepat dan sponsor ===== */
+/* Dua track ini adalah animasi konten yang diminta tetap bergerak, termasuk mode ringan. */
+.qv-track{animation:qvr 34s linear infinite!important;will-change:transform}
+.spm-track{animation:qvr 30s linear infinite!important;will-change:transform}
+.qv:hover .qv-track,.qv:active .qv-track,.spm:hover .spm-track,.spm:active .spm-track{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  .qv-track{animation:qvr 34s linear infinite!important}
+  .spm-track{animation:qvr 30s linear infinite!important}
+}
