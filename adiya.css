@@ -2438,3 +2438,20 @@ body .hero .btn.light svg{color:#111!important;stroke:#111!important}
 .lp-p .lp-sh > .lp-award-pill *{
   color:#fff!important;-webkit-text-fill-color:#fff!important;
 }
+
+/* v32: Vote cepat memakai kartu agar judul dan keterangannya selalu kontras. */
+.qv-wrap.card{
+  display:block; padding:16px; margin:15px 0 0;
+  color:#17191f!important; background:#fff!important;
+  border:1px solid rgba(20,24,32,.10)!important;
+  border-radius:22px; box-shadow:0 10px 28px rgba(20,24,32,.08);
+}
+.qv-wrap.card .qv-h{gap:12px; margin:0 0 12px; align-items:center; flex-wrap:wrap}
+.qv-wrap.card .qv-h b{color:#17191f!important;font-size:16px;font-weight:850}
+.qv-wrap.card .qv-h small{color:#555d6b!important;font-size:12px;font-weight:650;opacity:1!important}
+.qv-wrap.card .qv-i{background:#fff!important;color:#17191f!important;border:1px solid #d8dce3!important}
+.qv-wrap.card .qv-i b{color:#17191f!important}
+.qv-wrap.card .qv-i small{color:#555d6b!important;opacity:1!important}
+.qv-wrap.card .qv-i:disabled{opacity:.72}
+.qv-wrap.card .lvc{margin:0 0 12px}
+@media(max-width:480px){.qv-wrap.card{padding:14px;border-radius:18px}.qv-wrap.card .qv-h{align-items:flex-start;flex-direction:column;gap:4px}}
