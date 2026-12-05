@@ -2466,3 +2466,18 @@ body .hero .btn.light svg{color:#111!important;stroke:#111!important}
   .qv-track{animation:qvr 34s linear infinite!important}
   .spm-track{animation:qvr 30s linear infinite!important}
 }
+
+/* ===== v34: hapus seluruh efek shimmer/kilau bergerak ===== */
+:is(body:not(.ui-lite),body.ui-lite) :is(.card,.stat,.sec,.tile,.ecard,.cd-card)::after{
+  display:none!important;
+  animation:none!important;
+  background:none!important;
+}
+.cta::before{display:none!important;animation:none!important}
+.price-card .big{
+  animation:none!important;
+  background:none!important;
+  background-image:none!important;
+  -webkit-text-fill-color:currentColor!important;
+  color:inherit;
+}
