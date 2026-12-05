@@ -2263,3 +2263,24 @@ body.ui-lite .cd-card::after{
 @media(prefers-reduced-motion:reduce){
   :is(body:not(.ui-lite),body.ui-lite) :is(.card,.stat,.sec,.tile,.ecard,.cd-card)::after{animation:none!important}
 }
+
+
+/* ===== v26: mode performa — hilangkan transisi non-esensial ===== */
+/* Satu-satunya transisi UI yang dipertahankan adalah burger dan panel navigasinya. */
+*:not(:is(.hamb,.hamb *, .side,.side *, .scrim)){
+  transition:none!important;
+  transition-delay:0s!important;
+}
+/* Hilangkan animasi perpindahan/kemunculan konten yang tidak diperlukan.
+   Shimmer kartu, kilau tombol, dan animasi ikon utama sengaja tidak disentuh. */
+.pg>*,.pg .list>*,.pg .egrid>*,.pg .vote-grid>*,.pg .benefits>*,.pg .feat>*,
+.rv,.ov,.ov.out,.sheet,.sheet.quiet,.tk.pop,.tk.inr,.tk.inl,.step,.nt,.nt.out,.bar i,
+.lp-seg i.on{animation:none!important;opacity:1!important;transform:none!important}
+/* Pastikan transisi burger, drawer, dan backdrop tetap halus. */
+.hamb i{transition:transform .4s var(--ease),opacity .2s,top .4s var(--ease)!important}
+.side{transition:transform .32s var(--ease),box-shadow .32s,visibility 0s .32s!important}
+.side.open{transition:transform .32s var(--ease),box-shadow .32s!important}
+.scrim{transition:background .3s var(--ease),backdrop-filter .3s var(--ease),-webkit-backdrop-filter .3s var(--ease)!important}
+@media(prefers-reduced-motion:reduce){
+  :is(body:not(.ui-lite),body.ui-lite) :is(.card,.stat,.sec,.tile,.ecard,.cd-card)::after{animation:iosGlassShimmer 10s ease-in-out infinite!important}
+}
