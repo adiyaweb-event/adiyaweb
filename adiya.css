@@ -2423,3 +2423,18 @@ body .hero .btn.light svg{color:#111!important;stroke:#111!important}
 /* Sorotan saat teks dipilih di Android/Chrome juga harus tetap terbaca. */
 ::selection{background:#2563eb!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 ::-moz-selection{background:#2563eb!important;color:#fff!important}
+
+
+/* ===== v31: badge kategori juara pada pratinjau dashboard peserta ===== */
+.lp-p .lp-sh > .lp-award-pill,
+.lp-p .lp-sh > .lp-award-pill:visited{
+  display:inline-flex!important;align-items:center;justify-content:center;
+  background:#111!important;background-image:none!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border:1px solid #111!important;text-shadow:none!important;
+  opacity:1!important;filter:none!important;
+  font-weight:800!important;
+}
+.lp-p .lp-sh > .lp-award-pill *{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
