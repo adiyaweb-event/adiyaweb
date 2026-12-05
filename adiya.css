@@ -2481,3 +2481,28 @@ body .hero .btn.light svg{color:#111!important;stroke:#111!important}
   -webkit-text-fill-color:currentColor!important;
   color:inherit;
 }
+
+
+/* ===== v35: matikan SEMUA dekorasi kilau di mode biasa dan mode ringan ===== */
+/* Lapisan kilau pada kartu/panel dari versi Liquid Glass sebelumnya. */
+:is(body:not(.ui-lite),body.ui-lite) :is(.card,.sheet,.stat,.sec,.tile,.ecard,.cd-card,.candidate,.ben,.step-i,.saved-panel,.settings-card,.list-item,.notice,.vboard,.thx-msg,details,.cd-mini,.tabbar)::before,
+:is(body:not(.ui-lite),body.ui-lite) :is(.card,.sheet,.stat,.sec,.tile,.ecard,.cd-card,.candidate,.ben,.step-i,.saved-panel,.settings-card,.list-item,.notice,.vboard,.thx-msg,details,.cd-mini,.tabbar)::after{
+  animation:none!important;background-image:none!important;
+}
+:is(body:not(.ui-lite),body.ui-lite) :is(.card,.stat,.sec,.tile,.ecard,.cd-card)::after{display:none!important;content:none!important}
+/* Hapus sapuan cahaya pada tombol dan CTA, tetapi pertahankan animasi ikon CTA. */
+:is(body:not(.ui-lite),body.ui-lite) .btn::after,
+:is(body:not(.ui-lite),body.ui-lite) .rekap-cta::after,
+:is(body:not(.ui-lite),body.ui-lite) .cta::before,
+:is(body:not(.ui-lite),body.ui-lite) .cta::after{display:none!important;content:none!important;animation:none!important}
+:is(body:not(.ui-lite),body.ui-lite) :is(.btn,.rekap-cta,.chip.on,.pay)::after{display:none!important;animation:none!important}
+/* Harga tidak lagi memiliki gradien yang bergerak/berkilau. */
+:is(body:not(.ui-lite),body.ui-lite) .price-card .big{
+  animation:none!important;background:none!important;background-image:none!important;
+  -webkit-background-clip:border-box!important;background-clip:border-box!important;
+  -webkit-text-fill-color:currentColor!important;color:inherit!important;
+}
+/* Banner tetap terbaca, tanpa efek neon/glow pada teks. */
+:is(body:not(.ui-lite),body.ui-lite) .hero.has-banner :is(h1,h2,h3,h4,p,span,small,b,strong){
+  text-shadow:0 1px 2px rgba(0,0,0,.45)!important;
+}
