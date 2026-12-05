@@ -2284,3 +2284,36 @@ body.ui-lite .cd-card::after{
 @media(prefers-reduced-motion:reduce){
   :is(body:not(.ui-lite),body.ui-lite) :is(.card,.stat,.sec,.tile,.ecard,.cd-card)::after{animation:iosGlassShimmer 10s ease-in-out infinite!important}
 }
+
+/* ===== v27: optimasi animasi tambahan + field lebih jelas ===== */
+/* Input harus mudah dikenali pada semua tema dan ukuran layar. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+select,textarea{
+  border:1px solid #c9c9c6!important;
+  background:#fff!important;
+  color:#171717!important;
+  border-radius:10px;
+  padding:11px 12px;
+  min-height:42px;
+  outline:none;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):focus,
+select:focus,textarea:focus{
+  border-color:#555!important;
+  box-shadow:0 0 0 3px rgba(0,0,0,.07)!important;
+}
+input::placeholder,textarea::placeholder{color:#999!important;opacity:1}
+/* Animasi non-esensial dimatikan untuk mengurangi kerja GPU/CPU.
+   Shimmer kartu, shimmer CTA, dan animasi ikon CTA tetap aktif. */
+.hero .logo-hero,.hero:after,.fab-wa,.fab-wa:before,.off-ic,
+.price-card .big,.dot,.lp-live i,.lp-seg i.on,
+.qv-track,.spm-track,.tk.pop,.tk.inr,.tk.inl,.rv,
+.pg>*,.pg .list>*,.pg .egrid>*,.pg .vote-grid>*,.pg .benefits>*,.pg .feat>*{
+  animation:none!important;
+}
+.cta-t,.cta-v{animation:none!important;box-shadow:0 8px 20px #00000018!important}
+.cta:after{animation:none!important}
+/* Ikon CTA tetap bergerak, kilau CTA dan shimmer kartu tetap dipertahankan. */
+.cta-t .cta-ic{animation:ctaWiggle 3.8s ease-in-out infinite!important}
+.cta-v .cta-ic svg{animation:ctaBeat 2.4s ease-in-out infinite!important}
+.cta::before{animation:ctaShine 6s ease-in-out infinite!important}
